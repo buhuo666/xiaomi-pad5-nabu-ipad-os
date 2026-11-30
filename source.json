@@ -1,0 +1,16 @@
+{
+  "upstream": "WebKit/WebKit",
+  "tag": "WebKit-7615.2.9.10.3",
+  "commit": "8db330e78c6665074e89979548d0ccf8a3f1cb24",
+  "base_hashes": {
+    "Source/WebCore/html/canvas/CanvasStyle.cpp": "785c119eb0cefd01f903ed5616f8eb8938cb0da2f609c49b0c4d4a475806514c",
+    "Source/WebCore/rendering/EventRegion.cpp": "0e2bbdac3788c52ed779993f49c037879484fbb4c36f4c1872932fcb1eb8aa96",
+    "Source/WebKit/Platform/IPC/Encoder.h": "8a04b2b8fa4257544bbfc611baccc691e5c4a071cc421d7420647a8060325eda",
+    "Source/WebKit/Platform/IPC/Encoder.cpp": "e76d5aa2c4d6f3029476beb338e1133910c8e78eff4e50024f77fa07ded7091f",
+    "Source/WebKit/WebProcess/WebPage/RemoteLayerTree/RemoteLayerTreeDrawingArea.h": "51014dd2c55ebfd73fa9b5c986cd1e30130f45a0baf234ecc7d70079d4be5a7c",
+    "Source/WebKit/WebProcess/WebPage/RemoteLayerTree/RemoteLayerTreeDrawingArea.mm": "eb4507211d7d52fbb69e6a7f4dc8007f83980f1193206c140b4e095a87c39cf8",
+    "Source/WebKit/UIProcess/RemoteLayerTree/RemoteLayerTreeHost.mm": "0f1113aad75d6f39602feffd363bd7003203262287107d0fd1319e21f42ffd50"
+  },
+  "patch_sha256": "b158c02eec8182179d9995426b60735f4db78c095de336c6f6249ffdfc45bc51",
+  "apple_reference": "79a47b7b21dcf465d6056bd28ec095d36756cf3e"
+}
