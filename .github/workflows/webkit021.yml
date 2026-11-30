@@ -11,6 +11,10 @@ jobs:
   frameworks:
     runs-on: macos-15
     timeout-minutes: 150
+    env:
+      # Distinct diagnostic after the Production configuration proved it needs
+      # the matching internal SDK's WebKitAdditions input and output manifests.
+      WK021_CONFIGURATION: Release
     steps:
       - name: Fetch build recipe
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -34,7 +38,7 @@ jobs:
         run: python3 -B ci.py sdk
       - name: Verify seven inputs and apply the four changes
         run: python3 -B ci.py patch
-      - name: Build WebKit and WebCore for iOS 16.5
+      - name: Build the public Release frameworks for iOS 16.5
         run: python3 -B ci.py build
       - name: Validate built framework binaries
         run: python3 -B ci.py verify
@@ -46,7 +50,7 @@ jobs:
           path: evidence/
           retention-days: 7
           if-no-files-found: warn
-      - name: Preserve unsigned framework candidates
+      - name: Preserve unsigned public Release frameworks for comparison
         if: success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

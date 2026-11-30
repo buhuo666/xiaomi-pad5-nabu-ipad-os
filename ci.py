@@ -6,6 +6,7 @@ import hashlib,json,os,plistlib,re,shutil,subprocess,sys,tempfile,time
 ROOT=Path(__file__).resolve().parent
 SRC=ROOT/'webkit';OUT=ROOT/'evidence';DD=Path(os.environ.get('RUNNER_TEMP','/tmp'))/'webkit021-dd'
 SCHEME='Everything up to WebKit'
+CONFIG=os.environ.get('WK021_CONFIGURATION','Production');assert CONFIG in ('Release','Production')
 OUT.mkdir(exist_ok=True)
 lock=json.loads((ROOT/'source.json').read_bytes())
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -29,7 +30,7 @@ def sdk():
     order=sorted(candidates,key=lambda r:(r[0]!=(18,5),r[0],r[1]));destinations={};chosen=None
     for v,_,candidate in order:
         env={**os.environ,'DEVELOPER_DIR':candidate['developer']}
-        p=subprocess.run(['xcodebuild','-workspace','WebKit.xcworkspace','-scheme',SCHEME,'-configuration','Production','-sdk','iphoneos','-showdestinations','IPHONEOS_DEPLOYMENT_TARGET=16.5'],cwd=SRC,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=100)
+        p=subprocess.run(['xcodebuild','-workspace','WebKit.xcworkspace','-scheme',SCHEME,'-configuration',CONFIG,'-sdk','iphoneos','-showdestinations','IPHONEOS_DEPLOYMENT_TARGET=16.5'],cwd=SRC,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=100)
         destinations[candidate['xcode']]=p.stdout
         available=p.stdout.partition('Available destinations for')[2].partition('Ineligible destinations')[0]
         if p.returncode==0 and re.search(r'platform:iOS\s*,[^\n]*DVTiPhonePlaceholder',available,re.I):
@@ -57,11 +58,11 @@ def ordered():
     # Explicit iPhoneOS SDK / arm64 still applies in project mode. No
     # simulator or macOS product substitutes for a missing device product.
     for rel in ('Source/ThirdParty/libwebrtc','Source/ThirdParty/ANGLE','Source/bmalloc','Source/WTF','Source/JavaScriptCore','Source/WebGPU','Source/WebCore','Source/WebInspectorUI','Source/WebKit'):
-        q=Path(rel);cmd=['xcodebuild','-project',str(q/(q.name+'.xcodeproj')),'-configuration','Production','-sdk','iphoneos','ARCHS=arm64','ONLY_ACTIVE_ARCH=NO','IPHONEOS_DEPLOYMENT_TARGET=16.5','CODE_SIGNING_ALLOWED=NO','CODE_SIGNING_REQUIRED=NO','COMPILER_INDEX_STORE_ENABLE=NO','ENABLE_USER_SCRIPT_SANDBOXING=NO','SYMROOT='+str(DD/'Build/Products'),'OBJROOT='+str(DD/'Build/Intermediates.noindex'),'build']
+        q=Path(rel);cmd=['xcodebuild','-project',str(q/(q.name+'.xcodeproj')),'-configuration',CONFIG,'-sdk','iphoneos','ARCHS=arm64','ONLY_ACTIVE_ARCH=NO','IPHONEOS_DEPLOYMENT_TARGET=16.5','CODE_SIGNING_ALLOWED=NO','CODE_SIGNING_REQUIRED=NO','COMPILER_INDEX_STORE_ENABLE=NO','ENABLE_USER_SCRIPT_SANDBOXING=NO','SYMROOT='+str(DD/'Build/Products'),'OBJROOT='+str(DD/'Build/Intermediates.noindex'),'build']
         print(' '.join(cmd),flush=True);ret=subprocess.run(cmd,cwd=SRC); 
         if ret.returncode:raise SystemExit(ret.returncode)
 def build():
-    cmd=['xcodebuild','-workspace','WebKit.xcworkspace','-scheme',SCHEME,'-configuration','Production','-sdk','iphoneos','-destination','generic/platform=iOS','-derivedDataPath',str(DD),'-jobs',str(min(4,os.cpu_count() or 2)),'ARCHS=arm64','ONLY_ACTIVE_ARCH=NO','IPHONEOS_DEPLOYMENT_TARGET=16.5','CODE_SIGNING_ALLOWED=NO','CODE_SIGNING_REQUIRED=NO','COMPILER_INDEX_STORE_ENABLE=NO','ENABLE_USER_SCRIPT_SANDBOXING=NO','build']
+    cmd=['xcodebuild','-workspace','WebKit.xcworkspace','-scheme',SCHEME,'-configuration',CONFIG,'-sdk','iphoneos','-destination','generic/platform=iOS','-derivedDataPath',str(DD),'-jobs',str(min(4,os.cpu_count() or 2)),'ARCHS=arm64','ONLY_ACTIVE_ARCH=NO','IPHONEOS_DEPLOYMENT_TARGET=16.5','CODE_SIGNING_ALLOWED=NO','CODE_SIGNING_REQUIRED=NO','COMPILER_INDEX_STORE_ENABLE=NO','ENABLE_USER_SCRIPT_SANDBOXING=NO','build']
     if os.environ.get('WK021_MODE')=='ordered-projects':cmd=[sys.executable,'-B',str(ROOT/'ci.py'),'ordered']
     save('invocation.json',dict(command=cmd,free_gib=shutil.disk_usage(ROOT).free//(1<<30)));print(' '.join(cmd),flush=True)
     start=time.monotonic();errors=[];tail=deque(maxlen=100);count=0;targets=set();last=start
@@ -84,10 +85,10 @@ def verify():
         assert len(fws)==1,(n,fws);fw=fws[0];exe=fw/n
         arch=info('xcrun','lipo','-archs',exe);buildinfo=info('xcrun','vtool','-show-build',exe);links=info('xcrun','otool','-L',exe)
         assert arch=='arm64' and re.search(r'platform\s+IOS\b',buildinfo) and re.search(r'minos\s+16\.5\b',buildinfo)
-        version=plistlib.loads((fw/'Info.plist').read_bytes())['CFBundleVersion'];assert version=='8615.2.9.10.3',(n,version)
+        version=plistlib.loads((fw/'Info.plist').read_bytes())['CFBundleVersion'];expected='8615.2.9.10.3' if CONFIG=='Production' else '615.2.9.10.3+';assert version==expected,(n,version,expected)
         exports=info('xcrun','nm','-gjU',exe);assert len(exports.splitlines())>50 and exe.stat().st_size>1<<20
         (OUT/(n+'-exports.txt')).write_text(exports+'\n')
         archive=products/(n+'.zip');subprocess.run(['ditto','-c','-k','--keepParent',str(fw),str(archive)],check=True)
         result[n]=dict(version=version,sha256=sha(exe),bytes=exe.stat().st_size,arch=arch,platform=buildinfo,dependencies=links,uuid=info('xcrun','dwarfdump','--uuid',exe),exports=len(exports.splitlines()),zip_sha256=sha(archive))
-    save('frameworks.json',dict(frameworks=result,abi_compared_to_installed=False,device_loaded=False))
+    save('frameworks.json',dict(configuration=CONFIG,frameworks=result,abi_compared_to_installed=False,device_loaded=False,device_ready=False))
 if __name__=='__main__':{'sdk':sdk,'patch':patch,'build':build,'ordered':ordered,'verify':verify}[sys.argv[1]]()
