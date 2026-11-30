@@ -5,6 +5,7 @@ import hashlib,json,os,plistlib,re,shutil,subprocess,sys,tempfile,time
 
 ROOT=Path(__file__).resolve().parent
 SRC=ROOT/'webkit';OUT=ROOT/'evidence';DD=Path(os.environ.get('RUNNER_TEMP','/tmp'))/'webkit021-dd'
+SCHEME='Everything up to WebKit'
 OUT.mkdir(exist_ok=True)
 lock=json.loads((ROOT/'source.json').read_bytes())
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -28,7 +29,7 @@ def sdk():
     order=sorted(candidates,key=lambda r:(r[0]!=(18,5),r[0],r[1]));destinations={};chosen=None
     for v,_,candidate in order:
         env={**os.environ,'DEVELOPER_DIR':candidate['developer']}
-        p=subprocess.run(['xcodebuild','-workspace','WebKit.xcworkspace','-scheme','WebKit','-configuration','Production','-sdk','iphoneos','-showdestinations','IPHONEOS_DEPLOYMENT_TARGET=16.5'],cwd=SRC,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=100)
+        p=subprocess.run(['xcodebuild','-workspace','WebKit.xcworkspace','-scheme',SCHEME,'-configuration','Production','-sdk','iphoneos','-showdestinations','IPHONEOS_DEPLOYMENT_TARGET=16.5'],cwd=SRC,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=100)
         destinations[candidate['xcode']]=p.stdout
         available=p.stdout.partition('Available destinations for')[2].partition('Ineligible destinations')[0]
         if p.returncode==0 and re.search(r'platform:iOS\s*,[^\n]*DVTiPhonePlaceholder',available,re.I):
@@ -60,7 +61,7 @@ def ordered():
         print(' '.join(cmd),flush=True);ret=subprocess.run(cmd,cwd=SRC); 
         if ret.returncode:raise SystemExit(ret.returncode)
 def build():
-    cmd=['xcodebuild','-workspace','WebKit.xcworkspace','-scheme','WebKit','-configuration','Production','-sdk','iphoneos','-destination','generic/platform=iOS','-derivedDataPath',str(DD),'-jobs',str(min(4,os.cpu_count() or 2)),'ARCHS=arm64','ONLY_ACTIVE_ARCH=NO','IPHONEOS_DEPLOYMENT_TARGET=16.5','CODE_SIGNING_ALLOWED=NO','CODE_SIGNING_REQUIRED=NO','COMPILER_INDEX_STORE_ENABLE=NO','ENABLE_USER_SCRIPT_SANDBOXING=NO','build']
+    cmd=['xcodebuild','-workspace','WebKit.xcworkspace','-scheme',SCHEME,'-configuration','Production','-sdk','iphoneos','-destination','generic/platform=iOS','-derivedDataPath',str(DD),'-jobs',str(min(4,os.cpu_count() or 2)),'ARCHS=arm64','ONLY_ACTIVE_ARCH=NO','IPHONEOS_DEPLOYMENT_TARGET=16.5','CODE_SIGNING_ALLOWED=NO','CODE_SIGNING_REQUIRED=NO','COMPILER_INDEX_STORE_ENABLE=NO','ENABLE_USER_SCRIPT_SANDBOXING=NO','build']
     if os.environ.get('WK021_MODE')=='ordered-projects':cmd=[sys.executable,'-B',str(ROOT/'ci.py'),'ordered']
     save('invocation.json',dict(command=cmd,free_gib=shutil.disk_usage(ROOT).free//(1<<30)));print(' '.join(cmd),flush=True)
     start=time.monotonic();errors=[];tail=deque(maxlen=100);count=0;targets=set();last=start
@@ -70,7 +71,7 @@ def build():
             count+=1;f.write(line);tail.append(line.rstrip()[:1500])
             m=re.search(r"\(in target '([^']+)'",line)
             if m:targets.add(m.group(1))
-            if re.search(r'(?:fatal )?error:|\*\* BUILD FAILED|not found|missing and no fallback',line,re.I) and len(errors)<80:
+            if re.search(r'(?:fatal )?error:|\*\* BUILD FAILED|not found|no such file|LoadError|failed with a nonzero|missing and no fallback',line,re.I) and len(errors)<80:
                 errors.append(line.rstrip()[:1500]);print(errors[-1],flush=True)
             if time.monotonic()-last>=35:print('xcodebuild lines:',count,'last:',line.rstrip()[:140],flush=True);last=time.monotonic();f.flush()
         rc=p.wait()
