@@ -62,6 +62,14 @@ def ordered():
         print(' '.join(cmd),flush=True);ret=subprocess.run(cmd,cwd=SRC); 
         if ret.returncode:raise SystemExit(ret.returncode)
 def build():
+    if CONFIG=='Release':
+        # The aggregate schedules JSC's generator before the parallel WTF
+        # Headers phase installs this public Ruby script on an empty runner.
+        helper=SRC/'Source/WTF/Scripts/generate-unified-source-bundles.rb'
+        assert sha(helper)=='82cf27d39d246700fe1e5f824fd6df396b27464031b09ddcf882825071751642'
+        target=DD/'Build/Products/Release-iphoneos/usr/local/include/wtf/Scripts'/helper.name
+        target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(helper,target);assert sha(target)==sha(helper)
+        save('generator.json',dict(source=str(helper.relative_to(SRC)),sha256=sha(helper)))
     cmd=['xcodebuild','-workspace','WebKit.xcworkspace','-scheme',SCHEME,'-configuration',CONFIG,'-sdk','iphoneos','-destination','generic/platform=iOS','-derivedDataPath',str(DD),'-jobs',str(min(4,os.cpu_count() or 2)),'ARCHS=arm64','ONLY_ACTIVE_ARCH=NO','IPHONEOS_DEPLOYMENT_TARGET=16.5','CODE_SIGNING_ALLOWED=NO','CODE_SIGNING_REQUIRED=NO','COMPILER_INDEX_STORE_ENABLE=NO','ENABLE_USER_SCRIPT_SANDBOXING=NO','build']
     if os.environ.get('WK021_MODE')=='ordered-projects':cmd=[sys.executable,'-B',str(ROOT/'ci.py'),'ordered']
     save('invocation.json',dict(command=cmd,free_gib=shutil.disk_usage(ROOT).free//(1<<30)));print(' '.join(cmd),flush=True)
