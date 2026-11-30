@@ -1,0 +1,56 @@
+name: WebKit 021 iPhoneOS build
+on:
+  push:
+    branches: [experiment/webkit021-ios]
+permissions:
+  contents: read
+concurrency:
+  group: webkit021-ios
+  cancel-in-progress: false
+jobs:
+  frameworks:
+    runs-on: macos-15
+    timeout-minutes: 150
+    steps:
+      - name: Fetch build recipe
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Select Xcode and link an arm64 iPhoneOS test library
+        run: python3 -B ci.py sdk
+      - name: Fetch the pinned WebKit release
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: WebKit/WebKit
+          ref: 8db330e78c6665074e89979548d0ccf8a3f1cb24
+          path: webkit
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            Configurations
+            Source
+            Tools
+            WebKitLibraries
+            WebKit.xcworkspace
+      - name: Verify seven inputs and apply the four changes
+        run: python3 -B ci.py patch
+      - name: Build WebKit and WebCore for iOS 16.5
+        run: python3 -B ci.py build
+      - name: Validate built framework binaries
+        run: python3 -B ci.py verify
+      - name: Preserve diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: webkit021-evidence
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Preserve unsigned framework candidates
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: webkit021-frameworks
+          path: products/*.zip
+          retention-days: 7
+          if-no-files-found: error

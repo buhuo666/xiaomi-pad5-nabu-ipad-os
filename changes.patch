@@ -1,0 +1,126 @@
+--- a/Source/WebCore/html/canvas/CanvasStyle.cpp
++++ b/Source/WebCore/html/canvas/CanvasStyle.cpp
+@@ -58,6 +58,13 @@
+         return CSSPropertyParserWorkerSafe::parseColor(colorString);
+ #endif
+ 
++    // Absolute CSS hex colors use the same parser in standards and quirks mode.
++    // Do not bypass the worker, system color, currentColor or contextual paths.
++    if (is<HTMLCanvasElement>(canvasBase) && colorString.length() >= 4 && colorString[0] == '#') {
++        if (auto hex = CSSParser::parseHexColor(StringView(colorString).substring(1)))
++            return *hex;
++    }
++
+     Color color;
+     if (is<HTMLCanvasElement>(canvasBase))
+         color = CSSParser::parseColor(colorString, CSSParserContext { downcast<HTMLCanvasElement>(canvasBase).document() });
+--- a/Source/WebCore/rendering/EventRegion.cpp
++++ b/Source/WebCore/rendering/EventRegion.cpp
+@@ -88,7 +88,10 @@
+ 
+ void EventRegionContext::unite(const Region& region, RenderObject& renderer, const RenderStyle& style, bool overrideUserModifyIsEditable)
+ {
+-    if (m_transformStack.isEmpty() && m_clipStack.isEmpty()) {
++    // Identity mapping and a containing rectangular clip leave all spans intact.
++    // Still visit style-dependent touch, wheel, editable, and interaction regions.
++    bool unchangedTransform = m_transformStack.isEmpty() || m_transformStack.last().isIdentity();
++    if (unchangedTransform && (m_clipStack.isEmpty() || (!region.isEmpty() && m_clipStack.last().contains(region.bounds())))) {
+         m_eventRegion.unite(region, style, overrideUserModifyIsEditable);
+ #if ENABLE(INTERACTION_REGIONS_IN_EVENT_REGION)
+         uniteInteractionRegions(region, renderer);
+--- a/Source/WebKit/Platform/IPC/Encoder.h
++++ b/Source/WebKit/Platform/IPC/Encoder.h
+@@ -84,6 +84,7 @@
+     void addAttachment(Attachment&&);
+     Vector<Attachment> releaseAttachments();
+     void reserve(size_t);
++    void preferSmallLayerBuffer(bool prefer) { m_smallLayerBuffer = prefer; }
+ 
+     static constexpr bool isIPCEncoder = true;
+ 
+@@ -106,6 +107,7 @@
+     
+     size_t m_bufferSize { 0 };
+     size_t m_bufferCapacity { sizeof(m_inlineBuffer) };
++    bool m_smallLayerBuffer { false };
+ 
+     Vector<Attachment> m_attachments;
+ };
+--- a/Source/WebKit/Platform/IPC/Encoder.cpp
++++ b/Source/WebKit/Platform/IPC/Encoder.cpp
+@@ -25,6 +25,7 @@
+ 
+ #include "config.h"
+ #include "Encoder.h"
++#include <new>
+ 
+ #include "ArgumentCoders.h"
+ #include "DataReference.h"
+@@ -53,8 +54,15 @@
+ #endif
+ }
+ 
++// Ordinary mapped buffers start at 4096. Only the small commit path owns 1024.
++static inline uint8_t* trySmallLayerBuffer() { return new (std::nothrow) uint8_t[1024]; }
++
+ static inline void freeBuffer(void* addr, size_t size)
+ {
++    if (size == 1024) {
++        delete[] static_cast<uint8_t*>(addr);
++        return;
++    }
+ #if OS(DARWIN)
+     munmap(addr, size);
+ #else
+@@ -149,7 +157,11 @@
+         newCapacity *= 2;
+ 
+     uint8_t* newBuffer;
+-    if (!allocBuffer(newBuffer, newCapacity))
++    // Do not allocate until the inline area actually overflows. Keep ordinary
++    // mapped growth for larger requests, or if the small allocation fails.
++    if (m_smallLayerBuffer && m_buffer == m_inlineBuffer && size <= 1024 && (newBuffer = trySmallLayerBuffer()))
++        newCapacity = 1024;
++    else if (!allocBuffer(newBuffer, newCapacity))
+         CRASH();
+ 
+     memcpy(newBuffer, m_buffer, m_bufferSize);
+--- a/Source/WebKit/WebProcess/WebPage/RemoteLayerTree/RemoteLayerTreeDrawingArea.h
++++ b/Source/WebKit/WebProcess/WebPage/RemoteLayerTree/RemoteLayerTreeDrawingArea.h
+@@ -157,6 +157,8 @@
+     bool m_deferredRenderingUpdateWhileWaitingForBackingStoreSwap { false };
+ 
+     OSObjectPtr<dispatch_queue_t> m_commitQueue;
++    bool m_lastSmallCommit { false };
++    bool m_previousSmallCommit { false };
+     RefPtr<BackingStoreFlusher> m_pendingBackingStoreFlusher;
+ 
+     HashSet<RemoteLayerTreeDisplayRefreshMonitor*> m_displayRefreshMonitors;
+--- a/Source/WebKit/WebProcess/WebPage/RemoteLayerTree/RemoteLayerTreeDrawingArea.mm
++++ b/Source/WebKit/WebProcess/WebPage/RemoteLayerTree/RemoteLayerTreeDrawingArea.mm
+@@ -350,7 +350,11 @@
+ 
+     Messages::RemoteLayerTreeDrawingAreaProxy::CommitLayerTree message(layerTransaction, scrollingTransaction);
+     auto commitEncoder = makeUniqueRef<IPC::Encoder>(Messages::RemoteLayerTreeDrawingAreaProxy::CommitLayerTree::name(), m_identifier.toUInt64());
++    commitEncoder->preferSmallLayerBuffer(m_lastSmallCommit && m_previousSmallCommit);
+     commitEncoder.get() << WTFMove(message).arguments();
++    auto encodedSize = commitEncoder->bufferSize();
++    m_previousSmallCommit = m_lastSmallCommit;
++    m_lastSmallCommit = encodedSize <= 1024;
+ 
+     auto flushers = backingStoreCollection.didFlushLayers(layerTransaction);
+     bool haveFlushers = flushers.size();
+--- a/Source/WebKit/UIProcess/RemoteLayerTree/RemoteLayerTreeHost.mm
++++ b/Source/WebKit/UIProcess/RemoteLayerTree/RemoteLayerTreeHost.mm
+@@ -119,6 +119,11 @@
+     auto layerContentsType = this->layerContentsType();
+     for (auto& [layerID, propertiesPointer] : transaction.changedLayerProperties()) {
+         const RemoteLayerTreeTransaction::LayerProperties& properties = *propertiesPointer;
++        // applyHierarchyUpdates returns immediately without this bit. Keep the
++        // entire hierarchy pass before the properties pass. Missing nodes are
++        // still asserted/logged by the latter for every changed layer.
++        if (!properties.changedProperties.contains(LayerChange::ChildrenChanged))
++            continue;
+ 
+         auto* node = nodeForID(layerID);
+         ASSERT(node);
