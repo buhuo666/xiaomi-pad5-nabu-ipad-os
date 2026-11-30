@@ -16,8 +16,6 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Select Xcode and link an arm64 iPhoneOS test library
-        run: python3 -B ci.py sdk
       - name: Fetch the pinned WebKit release
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -32,6 +30,8 @@ jobs:
             Tools
             WebKitLibraries
             WebKit.xcworkspace
+      - name: Select Xcode with an eligible iOS device destination
+        run: python3 -B ci.py sdk
       - name: Verify seven inputs and apply the four changes
         run: python3 -B ci.py patch
       - name: Build WebKit and WebCore for iOS 16.5
