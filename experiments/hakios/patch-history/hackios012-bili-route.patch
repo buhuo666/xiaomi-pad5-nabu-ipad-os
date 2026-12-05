@@ -1,0 +1,17 @@
+--- a/playback_metal_release.m
++++ b/playback_metal_release.m
+@@ -1,0 +2 @@
++#include "bili_native_route012.h"
+@@ -165,4 +166,8 @@
+- void *frontend=dlopen("/redwood/sbin/libnabu-metal-frontend.dylib",RTLD_NOW|RTLD_GLOBAL);
+- void (*installGlobal)(void)=(void *)dlsym(frontend,"nabuInstallMetalContract");
+- if(installGlobal){installGlobal();NSLog(@"NABU BILI CPU: using integrated global Metal contract");}
+- else nabuInstallMetalContract();
++ if(nabuBiliUsesNativeMetal()){
++  NSLog(@"NABU BILI CPU: HakiOS native Metal selected; legacy contract not loaded");
++ }else{
++  void *frontend=dlopen("/redwood/sbin/libnabu-metal-frontend.dylib",RTLD_NOW|RTLD_GLOBAL);
++  void (*installGlobal)(void)=(void *)dlsym(frontend,"nabuInstallMetalContract");
++  if(installGlobal){installGlobal();NSLog(@"NABU BILI CPU: using integrated global Metal contract");}
++  else nabuInstallMetalContract();
++ }

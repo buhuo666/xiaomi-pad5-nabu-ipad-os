@@ -1,0 +1,241 @@
+--- a/crates/metal2vulkan-runtime/src/spares.rs
++++ b/crates/metal2vulkan-runtime/src/spares.rs
+@@ -7,7 +7,8 @@
+ //!
+ //! - **Idle command pools on iOS are bounded.** Each queue family keeps at most
+ //!   [`COMMAND_POOLS_PER_FAMILY`] pools, each with at most [`COMMAND_BUFFERS_PER_POOL`] command
+-//!   buffers including a primary begun ahead. Returning a larger pool releases it; returning
++//!   buffers including a primary begun ahead. A larger returned pool releases only its excess
++//!   command buffers, keeping a balanced prefix of both levels within the same bound; returning
+ //!   another pool past the family limit releases the oldest idle pool. Other targets retain
+ //!   every returned pool because NVIDIA's driver 615.71.09 intermittently hangs while destroying
+ //!   one on the completion thread.
+@@ -139,6 +140,52 @@
+ }
+ 
+ impl CommandPool {
++    /// The prefixes of each level to retain within `limit`, including a primary begun ahead.
++    /// Keep both levels where present; any unused share goes to the other level.
++    pub(super) fn retained_counts(&self, limit: usize) -> [usize; 2] {
++        let room = limit.saturating_sub(usize::from(self.begun.is_some()));
++        let primary = self.made[0].len().min(room / 2);
++        let secondary = self.made[1].len().min(room - primary);
++        [self.made[0].len().min(room - secondary), secondary]
++    }
++
++    /// Trim an exclusively owned idle pool, without discarding the reusable prefixes.
++    /// Nothing is pending. Freeing a secondary may invalidate a retained executable primary;
++    /// its next begin implicitly resets that invalid command buffer. A pool with a recording
++    /// buffer still takes the existing whole-pool reset on reuse. A begun-ahead primary is empty.
++    fn trim_idle(&mut self, device: &DeviceShared, limit: usize) -> bool {
++        let keep = self.retained_counts(limit);
++        if self
++            .made
++            .iter()
++            .zip(keep)
++            .all(|(buffers, count)| buffers.len() == count)
++        {
++            return true;
++        }
++        let Some(_busy) = exit_guard::enter() else {
++            return false;
++        };
++        for (level, count) in keep.into_iter().enumerate() {
++            if self.made[level].len() > count {
++                // SAFETY: this pool is outside the spare list and exclusively owned; every
++                // buffer is idle, and freed handles are removed before the pool is published.
++                unsafe {
++                    release::object(
++                        device.vk(),
++                        release::CommandBuffers {
++                            pool: self.raw,
++                            buffers: &self.made[level][count..],
++                        },
++                    );
++                }
++                self.made[level].truncate(count);
++                self.handed[level] = self.handed[level].min(count);
++            }
++        }
++        true
++    }
++
+     /// A new pool, made for queue family `family`, of no command buffer yet.
+     pub(super) fn new(raw: vk::CommandPool, family: u32) -> CommandPool {
+         CommandPool {
+@@ -336,7 +383,7 @@
+     /// submitted: nothing of it is pending, and nothing else holds it; `settled` where the
+     /// command buffer completed and ended every command buffer of it handed out, so none is
+     /// recording (the module docs). A pool that made no secondary command buffer makes one
+-    /// first. Oversized iOS pools and pools past the family limit are released.
++    /// first. Oversized iOS pools are trimmed; pools past the family limit are released.
+     pub(super) fn give_command_pool(
+         &self,
+         device: &DeviceShared,
+@@ -366,7 +413,12 @@
+ 
+     /// Return an idle pool and release storage past the iOS limits. The result says whether
+     /// this pool was retained; driver destruction runs after releasing the spares mutex.
+-    fn retain_command_pool(&self, device: &DeviceShared, pool: CommandPool) -> bool {
++    fn retain_command_pool(&self, device: &DeviceShared, mut pool: CommandPool) -> bool {
++        // Driver frees run before taking the spares mutex, after all GPU use has ended.
++        if cfg!(target_os = "ios") && !pool.trim_idle(device, COMMAND_BUFFERS_PER_POOL) {
++            // The process is exiting; leave driver objects to process teardown, as releases do.
++            return false;
++        }
+         let retained;
+         let past = {
+             let mut pools = lock(&self.command_pools);
+--- a/crates/metal2vulkan-runtime/src/exit_guard.rs
++++ b/crates/metal2vulkan-runtime/src/exit_guard.rs
+@@ -341,6 +341,7 @@
+     DeviceWaitIdle => c"vkDeviceWaitIdle",
+     CreateCommandPool => c"vkCreateCommandPool",
+     AllocateCommandBuffers => c"vkAllocateCommandBuffers",
++    FreeCommandBuffers => c"vkFreeCommandBuffers",
+     BeginCommandBuffer => c"vkBeginCommandBuffer",
+     CmdPipelineBarrier => c"vkCmdPipelineBarrier",
+     CmdResetQueryPool => c"vkCmdResetQueryPool",
+@@ -1130,7 +1131,8 @@
+     static RECORDS: AtomicU32 = AtomicU32::new(0);
+     if !*ENABLED.get_or_init(|| {
+         std::env::var_os("NABU_METAL_QOS_PROFILE").is_some_and(|value| value == "1")
+-    }) || RECORDS.fetch_add(1, Ordering::Relaxed) >= 64 {
++    }) || RECORDS.fetch_add(1, Ordering::Relaxed) >= 64
++    {
+         return;
+     }
+     let mut class = libc::qos_class_t::QOS_CLASS_UNSPECIFIED;
+--- a/crates/metal2vulkan-runtime/src/device/prime.rs
++++ b/crates/metal2vulkan-runtime/src/device/prime.rs
+@@ -669,6 +669,19 @@
+         // SAFETY: the pool is this priming's.
+         let buffer = unsafe { self.allocate_command_buffer(&allocate) }?;
+         self.made(Call::AllocateCommandBuffers);
++        // Prime the idle-pool trimming release before the process exit hook is registered.
++        // This extra buffer is initial, never recorded or submitted, and belongs to this pool.
++        let unused = unsafe { self.allocate_command_buffer(&allocate) }?;
++        unsafe {
++            release::object(
++                device,
++                release::CommandBuffers {
++                    pool,
++                    buffers: &[unused],
++                },
++            )
++        };
++        self.made(Call::FreeCommandBuffers);
+         let queries = if timestamps {
+             let info = vk::QueryPoolCreateInfo::default()
+                 .query_type(vk::QueryType::TIMESTAMP)
+--- a/crates/metal2vulkan-runtime/src/release.rs
++++ b/crates/metal2vulkan-runtime/src/release.rs
+@@ -13,15 +13,17 @@
+ use crate::churn_counts::{self, VkRelease};
+ use crate::exit_guard::{self, Call};
+ use crate::generated_commands::{Commands, Handle};
++use crate::nabu_memory_profile as profile;
+ use ash::vk;
+-use crate::nabu_memory_profile as profile;
+ use std::panic::Location;
+ 
+ /// A Vulkan object a device releases.
+ pub(crate) trait Released {
+     /// Its entry point.
+     const CALL: Call;
+-    fn profile_identity(&self) -> u64 { 0 }
++    fn profile_identity(&self) -> u64 {
++        0
++    }
+ 
+     /// Release it: only [`object`] can, holding the [`Door`].
+     ///
+@@ -37,6 +39,21 @@
+ /// The device itself, released with its own functions (`vkDestroyDevice`).
+ pub(crate) struct WholeDevice;
+ 
++/// Idle command buffers removed from an exclusively owned command pool.
++pub(crate) struct CommandBuffers<'a> {
++    pub(crate) pool: vk::CommandPool,
++    pub(crate) buffers: &'a [vk::CommandBuffer],
++}
++
++impl Released for CommandBuffers<'_> {
++    const CALL: Call = Call::FreeCommandBuffers;
++
++    unsafe fn destroy(self, device: &ash::Device, _: Door) {
++        // SAFETY: the caller owns the pool and none of these command buffers is pending.
++        unsafe { device.free_command_buffers(self.pool, self.buffers) };
++    }
++}
++
+ /// Release `object` with `device`'s functions, inside a section of the exit guard, marking its
+ /// entry point; once the process is exiting, leave it to the process's end. Whether it was
+ /// released. Inside a section already (a whole drop's), it is always released. An image, a
+@@ -60,7 +77,9 @@
+     let mut span = (kind != 0).then(|| profile::Span::new(kind, object.profile_identity(), 0));
+     // SAFETY: the caller's.
+     unsafe { object.destroy(device, Door(())) };
+-    if let Some(span) = span.as_mut() { span.finish(0, 0); }
++    if let Some(span) = span.as_mut() {
++        span.finish(0, 0);
++    }
+     drop(span);
+     exit_guard::called(T::CALL);
+     let counted = match T::CALL {
+--- a/crates/metal2vulkan-runtime/src/creation.rs
++++ b/crates/metal2vulkan-runtime/src/creation.rs
+@@ -144,7 +144,9 @@
+     if bytes < SITE_BYTES {
+         return;
+     }
+-    let mut raw = [std::ptr::null_mut::<libc::c_void>(); SITE_FRAMES + 2];
++    let raw = [std::ptr::null_mut::<libc::c_void>(); SITE_FRAMES + 2];
++    #[cfg(target_vendor = "apple")]
++    let mut raw = raw;
+     // SAFETY: `raw` holds the count passed.
+     #[cfg(target_vendor = "apple")]
+     let depth = unsafe { libc::backtrace(raw.as_mut_ptr(), raw.len() as libc::c_int) }.max(0) as usize;
+--- a/crates/metal2vulkan-runtime/src/tests/spares.rs
++++ b/crates/metal2vulkan-runtime/src/tests/spares.rs
+@@ -8,6 +8,40 @@
+ };
+ use ash::vk::{self, Handle};
+ use std::collections::VecDeque;
++
++/// A periodic 49-pass workload keeps reusable prefixes under the existing 64-buffer bound.
++#[test]
++fn idle_command_pool_prefixes_cover_both_levels_without_raising_the_bound() {
++    for primary in 0..=128usize {
++        for secondary in 0..=128usize {
++            for begun in [false, true] {
++                let mut pool = CommandPool::new(vk::CommandPool::from_raw(1), 0);
++                for n in 0..primary {
++                    pool.made(
++                        vk::CommandBufferLevel::PRIMARY,
++                        vk::CommandBuffer::from_raw(n as u64 + 1),
++                    );
++                }
++                for n in 0..secondary {
++                    pool.made(
++                        vk::CommandBufferLevel::SECONDARY,
++                        vk::CommandBuffer::from_raw(n as u64 + 1000),
++                    );
++                }
++                pool.begun = begun.then_some(vk::CommandBuffer::from_raw(10000));
++                let kept = pool.retained_counts(64);
++                assert!(kept[0] <= primary && kept[1] <= secondary);
++                assert_eq!(
++                    kept.iter().sum::<usize>() + usize::from(begun),
++                    (primary + secondary + usize::from(begun)).min(64)
++                );
++                if primary == 49 && secondary == 49 && !begun {
++                    assert_eq!(kept, [32, 32]);
++                }
++            }
++        }
++    }
++}
+ 
+ /// Needs of `count` storage buffers, with `flags`.
+ fn storage(count: u32, flags: vk::DescriptorPoolCreateFlags) -> SetNeeds {

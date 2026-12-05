@@ -1,0 +1,15 @@
+--- a/src/freedreno/vulkan/tu_clear_blit.cc
++++ b/src/freedreno/vulkan/tu_clear_blit.cc
+@@ -1594,7 +1594,11 @@
+                   const struct tu_image_view *iview,
+                   uint32_t layer)
+ {
+-   r3d_src_load<CHIP>(cmd, cs, iview, layer, VK_FILTER_NEAREST, true);
++   /* This samples the memory side, not GMEM. Nonmutable linear images
++    * need their format swap (e.g. BGRA) to produce shader-order colors.
++    * Preserve the existing override for mutable tiled views. */
++   r3d_src_load<CHIP>(cmd, cs, iview, layer, VK_FILTER_NEAREST,
++                       iview->view.is_mutable);
+ }
+ 
+ template <chip CHIP>

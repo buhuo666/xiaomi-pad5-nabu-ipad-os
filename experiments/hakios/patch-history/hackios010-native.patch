@@ -1,0 +1,68 @@
+--- a/plugin/HakiosMetalCA.m
++++ b/plugin/HakiosMetalCA.m
+@@ -1775,18 +1775,11 @@
+ 			[@"com.apple.coreanimation.frag." stringByAppendingString:[spec substringFromIndex:NSMaxRange(under)]] : nil;
+ 
+ 		if (frag != nil && hm_ca_variants[frag] == nil) {
+-			if ([frag isEqualToString:@"com.apple.coreanimation.frag.TmuaA2Xhf_Ialp_Icir"] ||
+-			    [frag isEqualToString:@"com.apple.coreanimation.frag.TcimBcbnA2Xhf_Igrn"] ||
+-			    [frag isEqualToString:@"com.apple.coreanimation.frag.TcimBpldA2Xhf_Isrg"] ||
+-			    [frag isEqualToString:@"com.apple.coreanimation.frag.TcimBpldA2Xhf_IsrgCcl"]) {
+-			/* This iOS image carries the complete generic AIR and the caller's
+-			 * specialization values. A nearest label may replace Icir with Isqr,
+-			 * changing the mask. Keep both original stages; the existing compile
+-			 * path applies their exact constants. */
+-			hm_print("CoreAnimation's %s: exact own AIR for absent variant %s\n", [name UTF8String], [frag UTF8String]);
+-			return own;
+-			}
+-			frag = hm_ca_nearest(frag);
++            /* A nearby label is not a semantic fallback: channel selection,
++             * rounded masks and blending flags can differ. Missing runtime
++             * variants retain both of the caller's own AIR stages and constants. */
++            hm_print("CoreAnimation's %s: exact own AIR for absent variant %s\n", [name UTF8String], [frag UTF8String]);
++            return own;
+ 		}
+ 		chosen = frag == nil ? nil : (vertex ? hm_ca_frag_vert[frag] : frag);
+ 		variant = chosen != nil ? hm_ca_variants[chosen] : nil;
+@@ -4281,7 +4274,20 @@
+ 			}
+ 		}
+ 	}
+-	if (([descriptor pixelFormat] == 500 || [descriptor pixelFormat] == 540) && IOSurfaceGetPlaneCount(surface) == 2 && plane == 0) {
++	/* RGB8_444_2P is the observed _RB4 widget surface: G in plane 0,
++         * B/R in plane 1, at full resolution. Its shader consumes these codes. */
++        const BOOL rgb444 = [descriptor pixelFormat] == (MTLPixelFormat)542;
++        if (rgb444 && (plane != 0 || IOSurfaceGetPlaneCount(surface) != 2 ||
++            usage != MTLTextureUsageShaderRead ||
++            [descriptor width] != IOSurfaceGetWidthOfPlane(surface, 0) ||
++            [descriptor height] != IOSurfaceGetHeightOfPlane(surface, 0) ||
++            [descriptor width] != IOSurfaceGetWidthOfPlane(surface, 1) ||
++            [descriptor height] != IOSurfaceGetHeightOfPlane(surface, 1) ||
++            IOSurfaceGetBytesPerRowOfPlane(surface, 0) < [descriptor width] ||
++            IOSurfaceGetBytesPerRowOfPlane(surface, 1) < [descriptor width] * 2)) {
++            return hm_refuse_texture(@"RGB8_444_2P requires two full-resolution 8-bit planes, sampled only");
++        }
++        if (([descriptor pixelFormat] == 500 || [descriptor pixelFormat] == 540 || rgb444) && IOSurfaceGetPlaneCount(surface) == 2 && plane == 0) {
+ 		/* the private two-plane formats a decoded picture is sampled through, read and never drawn into: 500,
+ 		 * CoreAnimation's for a photo, sampled as RGB; and 540 (MTLPixelFormatRGB8_420_2P by the descriptor's own
+ 		 * description), VideoToolbox's for the live wallpaper's 512x512 '420f' frames, sampled as the planes'
+@@ -4995,16 +5001,16 @@
+ 		return;
+ 	}
+ 	for (size_t j = 0; j < h; j++) {
+-		const uint8_t *yl = luma + j * lumaRow, *cl = chroma + MIN(j / 2, ch - 1) * chromaRow;
++		const uint8_t *yl = luma + j * lumaRow, *cl = chroma + MIN(_ycbcrFormat == (MTLPixelFormat)542 ? j : j / 2, ch - 1) * chromaRow;
+ 		uint8_t *out = rows + j * w * 4;
+ 
+ 		for (size_t i = 0; i < w; i++) {
+-			const size_t c = MIN(i / 2, cw - 1) * 2;
++			const size_t c = MIN(_ycbcrFormat == (MTLPixelFormat)542 ? i : i / 2, cw - 1) * 2;
+ 
+ 			/* RGB8_420_2P (540) is the planes as they are, the chroma at each pixel: R Cr, G Y, B Cb. VideoToolbox's
+ 			 * converter samples it, takes (G, B, R) as (Y, Cb, Cr) and applies the matrix itself; converted here
+ 			 * too, the live wallpaper came out in colours it never had. */
+-			if (_ycbcrFormat == (MTLPixelFormat)540) {
++			if (_ycbcrFormat == (MTLPixelFormat)540 || _ycbcrFormat == (MTLPixelFormat)542) {
+ 				out[4 * i] = cl[c + 1];
+ 				out[4 * i + 1] = yl[i];
+ 				out[4 * i + 2] = cl[c];

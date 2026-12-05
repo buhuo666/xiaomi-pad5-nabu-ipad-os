@@ -1,0 +1,49 @@
+--- a/ArmSmmu4KLive.c
++++ b/ArmSmmu4KLive.c
+@@ -262,14 +262,33 @@
+ }
+ static ArmSmmu4KStatus leaf_index(const ArmSmmu4KLiveArena *a,
+     const ArmSmmu4KResult *shape,uint64_t va,size_t *index,ArmSmmu4KLiveResult *r);
++/* The topology is immutable while masters are quiesced. Within a check or
++ * store phase, ascending VAs in one 2 MiB region use the same last-level table.
++ * Resolve and validate that path once per region, while reading/writing every
++ * actual leaf. Reset between phases: publication callbacks may fail or mutate
++ * the graph, so the publication loop below deliberately keeps fresh walks. */
++typedef struct { uint64_t region;size_t base;unsigned valid; } LeafCursor;
++static ArmSmmu4KStatus leaf_cursor(const ArmSmmu4KLiveArena *a,
++    const ArmSmmu4KResult *shape,uint64_t va,LeafCursor *cursor,size_t *index,ArmSmmu4KLiveResult *r)
++{
++    const uint64_t region=va>>21;
++    if(!cursor->valid || cursor->region!=region) {
++        ArmSmmu4KStatus status=leaf_index(a,shape,va,index,r);
++        if(status!=ArmSmmu4KSuccess)return status;
++        cursor->region=region;cursor->base=*index&~(size_t)511;cursor->valid=1;
++    }
++    *index=cursor->base+(size_t)((va>>12)&511);
++    return ArmSmmu4KSuccess;
++}
+ /* The changed leaves alone, through the table path each one's address takes: before the store (after=0) each holds what the
+  * operation replaces (nothing for a map, its range's descriptor for an unmap), after it what the operation wrote. */
+ static ArmSmmu4KStatus verify_changed(const ArmSmmu4KLiveArena *a,const ArmSmmu4KResult *shape,
+     const ArmSmmu4KRange *changes,size_t changed,unsigned map,unsigned after,ArmSmmu4KLiveResult *r)
+ {
++    LeafCursor cursor={0};
+     for(size_t i=0;i<changed;++i)for(uint64_t offset=0;offset<changes[i].bytes;offset+=PAGE) {
+         const uint64_t va=changes[i].iova+offset;size_t index;
+-        ArmSmmu4KStatus status=leaf_index(a,shape,va,&index,r);if(status!=ArmSmmu4KSuccess)return status;
++        ArmSmmu4KStatus status=leaf_cursor(a,shape,va,&cursor,&index,r);if(status!=ArmSmmu4KSuccess)return status;
+         const uint64_t want=(map==after)?descriptor(&changes[i],va):0;
+         ++r->descriptor_reads;
+         if(a->mapping[index]!=want)return ArmSmmu4KStateMismatch;
+@@ -552,9 +571,10 @@
+ 
+     /* All validation precedes the first store. Caller keeps every master
+      * quiesced and retains both old/new object references through this call. */
++    LeafCursor store_cursor={0};
+     for(size_t i=0;i<change_count;++i)for(uint64_t offset=0;offset<changes[i].bytes;offset+=PAGE) {
+         uint64_t va=changes[i].iova+offset;size_t index;
+-        status=leaf_index(a,&shape,va,&index,r);if(status!=ArmSmmu4KSuccess)goto poisoned;
++        status=leaf_cursor(a,&shape,va,&store_cursor,&index,r);if(status!=ArmSmmu4KSuccess)goto poisoned;
+         a->mapping[index]=map?descriptor(&changes[i],va):0;++r->descriptor_writes;
+     }
+     /* Sorted changes reach leaf pages in order, so each changed page is published once. */

@@ -1,0 +1,238 @@
+{
+  "upstream": "e72c3edd61e1fde30a1588fabdfb6c00b97b861e",
+  "baseline": "050 runtime native library e3c078a3; staged via prepare_sources.py",
+  "changes": [
+    {
+      "path": "include/hakios-metal/a6xx.hpp",
+      "bytes": 376987,
+      "sha256": "202ca575aec6e49f73275699b9724190890df0fb3e84ff3fc75b2741df6bf56b",
+      "baseline_sha256": "3b3b04b8e8266c6fcc16e2c9b79531b9c4272bc5ae33e8aa2b55bfea703d8059"
+    },
+    {
+      "path": "include/hakios-metal/command.hpp",
+      "bytes": 46000,
+      "sha256": "4d0605122ca7f429898e9a4c8fad213221dd238d0f83620eecb5b1d7c7f2da62",
+      "baseline_sha256": "5337e33e642abdaaa0d8f61d39c4b329bb73ab5781d457a5ee075b34b6d75fcf"
+    },
+    {
+      "path": "include/hakios-metal/compiler.hpp",
+      "bytes": 16300,
+      "sha256": "394426507cbfa1c0bfaebee04471ce933ce1e7acf83775a636288fc7d96f2488",
+      "baseline_sha256": "728e8952cd34ab78fdefda6ddfb9d72b9ea2ed11ab3e08cc48739edaa38654c5"
+    },
+    {
+      "path": "include/hakios-metal/compute.hpp",
+      "bytes": 12756,
+      "sha256": "98c3b0b46a44d61e61b185ed9e5f897afbc21c41c50f4d36e09af9a4fbe6e77a",
+      "baseline_sha256": "f4e9277c8758d9e534a0c38ee03ab0ecdf386e27d5a9fa4e92d2563fc0f44c9b"
+    },
+    {
+      "path": "include/hakios-metal/fake_gpu.hpp",
+      "bytes": 27098,
+      "sha256": "955b58678b4f1a5ec9ce15891046249403b6c8c9db63265774481c77b86dfbc0",
+      "baseline_sha256": "b13eee67320a3690f7a863635f09827f920845fc6d2a2401629b81532d206416"
+    },
+    {
+      "path": "include/hakios-metal/hakios_metal.h",
+      "bytes": 57217,
+      "sha256": "b0e61b365f276cb3b6fe172260f672314684b455b04be0cdf19dd3039b5a286e",
+      "baseline_sha256": "ec633c4a79bbe541bc9bd9e5308355fd0868f08a4906f224b0f8f931cc8e7342"
+    },
+    {
+      "path": "include/hakios-metal/kernel.hpp",
+      "bytes": 13117,
+      "sha256": "ce6e815ef805a35b351f70c5466cc97ca66dd0937c1ecfe95bf550628b06ff92",
+      "baseline_sha256": "cc5fdea564b07d694fee60a022b8abbbddbde290ffe0759ca929db4a30d6a89e"
+    },
+    {
+      "path": "include/hakios-metal/render.hpp",
+      "bytes": 54778,
+      "sha256": "6198dad10073a815236a69db02ae5d4500a393859bd6d17f2aab13a77d56108b",
+      "baseline_sha256": "957db61befa4d9c3cdb8376ba7e44d0dab7cf05c9931a4ed3b7983563bf4a1aa"
+    },
+    {
+      "path": "include/hakios-metal/texture.hpp",
+      "bytes": 29767,
+      "sha256": "93c927e3ea8af59368235a804925fb99a987d59953d4e2843cbaf7527748180d",
+      "baseline_sha256": "6b336bfe5003f2d3d3b5dc83c9c104e29ce31c399ee892f8a98f96515994f6f7"
+    },
+    {
+      "path": "Makefile",
+      "bytes": 8330,
+      "sha256": "0f0b478d16ae43a08d20e5013ecf1d08e192a33a1d55fa17882f5321cf8e7843",
+      "baseline_sha256": null
+    },
+    {
+      "path": "plugin/HakiosMetal.m",
+      "bytes": 59379,
+      "sha256": "a680acaf33abc15f39b1ac192112a03f32c6f761e5423a4d8577a578bd6bed45",
+      "baseline_sha256": "4fbd6dee2dab97267e1f2caf93300237f7b6c8b7a0d60d158eea359b62e9821c"
+    },
+    {
+      "path": "plugin/HakiosMetalCA.m",
+      "bytes": 553847,
+      "sha256": "ba1ad13eb185e0488af698de4ef924d3a6507d57ee9e6693f05df18b7ea3812d",
+      "baseline_sha256": "1482d9b2de86f1d64d0fcca6bf787e85d25c8dac8690b046a4a5d5c4abec7d07"
+    },
+    {
+      "path": "README.md",
+      "bytes": 35905,
+      "sha256": "846664490e289767bc9d3f22309d83ace39c2351d45e96d367a5492967dc573a",
+      "baseline_sha256": null
+    },
+    {
+      "path": "src/c_api.cpp",
+      "bytes": 102078,
+      "sha256": "a60b1287a4d345503ef90f93f25521cf68d2eef7d5fa13b8ccffe0ea1042f3d5",
+      "baseline_sha256": "94a7262280a178f7033b435513b846b4b90e829113e3ca464d734eae85bb6296"
+    },
+    {
+      "path": "src/command.cpp",
+      "bytes": 40391,
+      "sha256": "de7b915f5c7cf24480d2f9cb89e7e0d456d46f677f05df4aab090a7fc504db37",
+      "baseline_sha256": "42efba5785a2d935645c30637c99c0882f5631def84465f5d3607ec35436bddb"
+    },
+    {
+      "path": "src/compiler.cpp",
+      "bytes": 129827,
+      "sha256": "438928fd4817ef9d2e84e5a3435c362d5ed77e1b8ed0b9dccd68c3d6a47f9dfe",
+      "baseline_sha256": "c4a67c9a3c17eb405b34c60e32b9f9fc52922b225f70f7dad2d34552f12e5eaf"
+    },
+    {
+      "path": "src/compute.cpp",
+      "bytes": 44725,
+      "sha256": "b3be0d51edea072dacc2b17d3132edb8727a94d35ce672a6284d8421cd6b6d19",
+      "baseline_sha256": "c5a5a8ea1db25a1fb30511094f8ff1f33be473bbde53f93830646930678f96cc"
+    },
+    {
+      "path": "src/fake_gpu.cpp",
+      "bytes": 175444,
+      "sha256": "771f9e11f83829b6d71890d38e17b7e19339524f6c024d74b2e257814f069a05",
+      "baseline_sha256": "037f27f11b9c93d9ea0816cf2a00e8708f856342eaa65a9d2f064acae960a022"
+    },
+    {
+      "path": "src/pm4.cpp",
+      "bytes": 4071,
+      "sha256": "1069d3213e342fc9a0b12c13b3c8928e1c381dc85518ffc9729b576b0a93b490",
+      "baseline_sha256": "28257099786b392ad674a73575177499bf5edf2d6f7cde33ebaa78b419f63109"
+    },
+    {
+      "path": "src/render.cpp",
+      "bytes": 299662,
+      "sha256": "faa95da090858aef9c5525d6c9d1942adc40006056e92f7e24238c8474de3f4a",
+      "baseline_sha256": "28b780b33f9e850718c9c0d8cf572fe136628553099e25de7771ec6228798612"
+    },
+    {
+      "path": "src/texture.cpp",
+      "bytes": 103666,
+      "sha256": "ed2213bd5960705c68f0acc8d6fbd94ecbc6b356effba93b2e44608c0018c077",
+      "baseline_sha256": "6b25c8c4b3807c89b2729527ef9e0fd2b16be8529ce9559985fdb569a55a7f08"
+    },
+    {
+      "path": "tests/a6xx_test.cpp",
+      "bytes": 54084,
+      "sha256": "b475bf097c13e7cbb4f86b85a6b3ecf719c176704c4e97fe5222d809dbd5e9c5",
+      "baseline_sha256": "0e0b3ada0b0a525ea513845df5db6677d8e39ae1ee9eae3b6d801901a79a150f"
+    },
+    {
+      "path": "tests/c_api_test.cpp",
+      "bytes": 63532,
+      "sha256": "a69e7cf3edcf9ea06d0d29699eaffe9ca402d751a7db4e5ebf1c7f6337519226",
+      "baseline_sha256": "21ac5389b632e23761f999413f5f4998696c9a57ce8243f4a574b23178640e21"
+    },
+    {
+      "path": "tests/command_test.cpp",
+      "bytes": 15268,
+      "sha256": "410c46673393b27859644ffe2d90e0364e5cc075b8d756cab4064b695c589689",
+      "baseline_sha256": "68a3ebc25f2aa33a280e6baac4ae96ff4cf04a07627aafffde9688002d869f99"
+    },
+    {
+      "path": "tests/compiler_test.cpp",
+      "bytes": 86528,
+      "sha256": "472377ee23e384048c9459d9214880a3e4fa5b25c1dcaa6f345f5142ef80392d",
+      "baseline_sha256": "8e1e782bf89c6a1cfae4a6ed6159a739caff44abdbd167683734d28ff6f89c36"
+    },
+    {
+      "path": "tests/compute_test.cpp",
+      "bytes": 69541,
+      "sha256": "5235048dd9059f54c7d7990f675cc1cf699ce467b415b27a726c54448142f3d4",
+      "baseline_sha256": "9fc8dca1c9d6478466ec1184bf636204a03eede75c0dfc95e3a19f81df03294a"
+    },
+    {
+      "path": "tests/fixtures/tri_fb_fs_bc.hpp",
+      "bytes": 15206,
+      "sha256": "eec05d383ac589ee3154347429f464355ea0a1afe982e17b696679169d489219",
+      "baseline_sha256": null
+    },
+    {
+      "path": "tests/kernel_test.cpp",
+      "bytes": 24646,
+      "sha256": "3918a0cc28c6a55751ac37e9749209d2eaf08e5d69c3be655da987ceef49f542",
+      "baseline_sha256": "c89a892121dde5247ec010749dfb818cd2b13d3cbe2b0f557740b44511d5be36"
+    },
+    {
+      "path": "tests/render_test.cpp",
+      "bytes": 363581,
+      "sha256": "8527dfe5fbff9aa032b882893fe2bdd9523745cd671375417bb3ebcb249788a7",
+      "baseline_sha256": "6098a640078ec7f1745135b34f9af0bd7583e8c9475bd8324ebf2ff5240aaf09"
+    },
+    {
+      "path": "tests/texture_test.cpp",
+      "bytes": 65951,
+      "sha256": "62f235f9a521855b308abdfe0aa62017ec05d74ca7fe4336fbfeffa19468e70a",
+      "baseline_sha256": "5e8475cdd28ebd59eefbd7713bbe4399103d1682bc61baa077e41a176dceed6b"
+    },
+    {
+      "path": "tools/mesa/air/air_intrinsics.c",
+      "bytes": 152256,
+      "sha256": "5eaf8eb35c461284aedd3cda1a8582a4b3f2bf97ccd84d2bbcd7964f0594e1f7",
+      "baseline_sha256": "4bd7617ac518ac24977b9c3167b1d3885d8798a7e59f17298b355c65a1fb252e"
+    },
+    {
+      "path": "tools/mesa/air/air_module.c",
+      "bytes": 79571,
+      "sha256": "6f196f69bc674de93c5deb0986d63cdb2ac7155edb506dad4737ce0a4e00e77f",
+      "baseline_sha256": "49edf41d7393699301a0c348a150bab889ebcf0b2f89688ba234f293749432fa"
+    },
+    {
+      "path": "tools/mesa/air/air_private.h",
+      "bytes": 18787,
+      "sha256": "65a6ea10167aa9c26b5aa539484270a3882e75b615f453ab6dd1d4fa1fc7b898",
+      "baseline_sha256": "5e67ed8a64f1f2a41bd31b3c9e350ea631233dcb1a070d9fc96dff3825ebf2fb"
+    },
+    {
+      "path": "tools/mesa/air/air_run.c",
+      "bytes": 131804,
+      "sha256": "af71f17cb4b5d92f579b2c01ed81e18904a27057de85dabfd8c253b7ad57d402",
+      "baseline_sha256": "1ca8d5d848a89cd1cc1cbd0c01342f17dda4b963a813b8c5ba98c4a4a1fe26e3"
+    },
+    {
+      "path": "tools/mesa/air/air_to_nir.c",
+      "bytes": 407737,
+      "sha256": "5c3a9d8a427e43cb57be4ff8ec133064267aa67786af04b880e20d5f9c07dc89",
+      "baseline_sha256": "69be74330580035cfa496c5eae1de33d9c66c60bebdae3ea2374020c0fefdf84"
+    },
+    {
+      "path": "tools/mesa/air/nir_air.h",
+      "bytes": 33997,
+      "sha256": "a795b4fb7298fa2c60fcce5586c5df41cb364ebcfe2d4b85ae7966606a0d6fd1",
+      "baseline_sha256": "e35e861c6c76863f7072d39394a90aff2a94bec6a569cc4ea5e9d4e26aa6a781"
+    },
+    {
+      "path": "tools/probe.cpp",
+      "bytes": 451904,
+      "sha256": "5da5a271df92e68990974b96cf501d94d1550ee7ab78427b1364553f51a7d269",
+      "baseline_sha256": "22333066a4e59ab386627fa1c1ed52cbf1e659d235331c68ddd4df51bda154bf"
+    },
+    {
+      "path": "tools/sweep.cpp",
+      "bytes": 20911,
+      "sha256": "857894f37f0025ce3c5e72f5ff71f88fdad805222684b3a52e3f538ad7c535c8",
+      "baseline_sha256": "a2f0ef2607f0b92a496e9d92b67785bd2c22946027a11650b649f3a178fbb860"
+    }
+  ],
+  "kernel_changed": false,
+  "source_dir": "D:\\NabuBuild\\hackios051\\source",
+  "build_script": "analysis/hackios051/build.py",
+  "device_pixel_validation": false
+}

@@ -1,0 +1,97 @@
+--- a/NativeAdrenoVm.cpp
++++ b/NativeAdrenoVm.cpp
+@@ -182,43 +182,49 @@
+     if(writeback!=2 && class_objects_[mine]==objects_) {
+         return kIOReturnSuccess;
+     }
+-    uint32_t *order=a->alias_scratch;
+-    size_t new_count=0;
+-    for(const Mapping *record=first_;record;record=record->next) {
+-        const Mapping &other=*record;
+-        if(writeback!=2 && aliasClass(other.permissions,other.writeback,other.shareability)==mine) {
+-            continue;
+-        }
+-        const bool attributes_differ=shareability!=other.shareability ||
+-            ((permissions^other.permissions)&ArmSmmu4KPrivileged);
+-        if(memory->spanCount()<=other.spans || !order || memory->spanCount()>a->alias_scratch_entries) {
+-            NativeAdrenoPhysicalIndex index(other.memory->spans(),other.physical_order,other.physical_count,true);
+-            for(size_t j=0;j<memory->spanCount();++j) {
+-                const auto &span=memory->spans()[j];
+-                if(attributes_differ?index.overlaps(span.physical,span.bytes):
+-                    index.conflictingCache(span.physical,span.bytes,span.writeback)) {
+-                    return kIOReturnBadArgument;
+-                }
+-            }
+-        } else {
+-            if(!new_count) {
+-                for(size_t j=0;j<memory->spanCount();++j) {
+-                    order[j]=(uint32_t)j;
+-                }
+-                NativeAdrenoPhysicalIndex index(memory->spans(),order,memory->spanCount());
+-                new_count=index.count();
+-            }
+-            NativeAdrenoPhysicalIndex index(memory->spans(),order,new_count,true);
+-            for(size_t j=0;j<other.spans;++j) {
+-                const auto &span=other.memory->spans()[j];
+-                if(attributes_differ?index.overlaps(span.physical,span.bytes):
+-                    index.conflictingCache(span.physical,span.bytes,span.writeback)) {
+-                    return kIOReturnBadArgument;
+-                }
+-            }
+-        }
++    /* Existing mapped spans already live in the augmented physical tree.
++     * Visit only physical overlaps. Every overlap still checks shareability,
++     * privilege and the exact span's cache mode, including mixed imports. */
++    for(size_t at=0;at<memory->spanCount();++at) {
++        const auto &span=memory->spans()[at];
++        if(conflictsPhysical(RB_ROOT(&physical_.root),span.physical,span.physical+span.bytes,
++            permissions,shareability,span.writeback))return kIOReturnBadArgument;
+     }
+     return kIOReturnSuccess;
++}
++/* The service owns the VM lock across preflight and mapping updates. The
++ * existing augmented tree contains each mapped physical span until unmap has
++ * completed. This query changes no tree, ownership or translation state. */
++bool NativeAdrenoVm::conflictsPhysical(const PhysicalRange *range,uint64_t first,uint64_t end,
++    unsigned permissions,unsigned shareability,unsigned writeback)
++{
++    if(!range || range->subtree_end<=first)return false;
++    if(conflictsPhysical(RB_LEFT(range,link),first,end,permissions,shareability,writeback))return true;
++    if(range->physical>=end)return false;
++    if(range->end>first) {
++        const Mapping *mapping=range->mapping;
++        if(!mapping || !mapping->memory)return true;
++        if(mapping->shareability!=shareability ||
++            ((mapping->permissions^permissions)&ArmSmmu4KPrivileged))return true;
++        unsigned other=mapping->writeback;
++        if(other==2) {
++            // A mixed BO's aggregate class is not a page attribute. Find the
++            // exact immutable span by its BO offset; offsets are ordered.
++            const auto *spans=mapping->memory->spans();
++            size_t low=0,high=mapping->memory->spanCount();
++            while(low<high) {
++                const size_t middle=low+(high-low)/2;
++                if(spans[middle].offset<range->offset)low=middle+1;
++                else high=middle;
++            }
++            if(low==mapping->memory->spanCount() || spans[low].offset!=range->offset ||
++                spans[low].physical!=range->physical || spans[low].bytes!=range->end-range->physical)
++                return true;
++            other=spans[low].writeback;
++        }
++        if(other!=writeback)return true;
++    }
++    return conflictsPhysical(RB_RIGHT(range,link),first,end,permissions,shareability,writeback);
+ }
+ NativeAdrenoVm::Mapping *NativeAdrenoVm::find(uint64_t handle) const
+ {
+--- a/NativeAdrenoVm.h
++++ b/NativeAdrenoVm.h
+@@ -171,6 +171,7 @@
+     void insert(Mapping *,unsigned);
+     void erase(Mapping *,unsigned);
+     IOReturn preflight(const NativeAdrenoMemory *,unsigned,uint64_t,unsigned,unsigned,unsigned) const;
++    static bool conflictsPhysical(const PhysicalRange *,uint64_t,uint64_t,unsigned,unsigned,unsigned);
+     bool activeAlias(const NativeAdrenoMemory *,uint64_t excluded) const;
+     bool collectPhysicalAliases(const PhysicalRange *,uint64_t,uint64_t,size_t,AliasBuild &);
+     IOReturn buildMappingAliases(Mapping *,const NativeAdrenoMemory *,PhysicalRange *,MappingAlias **,size_t *);

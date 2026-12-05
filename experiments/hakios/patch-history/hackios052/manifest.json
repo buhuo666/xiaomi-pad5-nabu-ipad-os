@@ -1,0 +1,21 @@
+{
+  "baseline": "051 a122cdab",
+  "candidate": "28b8f71c0bde1bc7493d3a6a8b3624cc3d9ad7ca93879acb92d667a194087c18",
+  "changes": [
+    {
+      "path": "include/nabu_transport.hpp",
+      "baseline": "D:\\github-IOS\\HACKIOS-NABU\\include\\nabu_transport.hpp",
+      "baseline_sha256": "55448e617b15d5bfc6d721c7ad373d29726ccef945d4878b27b43d8f173b3a5c",
+      "sha256": "c41f81d54a1ad70f8ccd5e57de4b21f73983aa51ce068c0d984a2db2ac6514e4"
+    },
+    {
+      "path": "src/nabu_transport.cpp",
+      "baseline": "D:\\NabuBuild\\hackios051\\source\\src\\nabu_transport.cpp",
+      "baseline_sha256": "e112f4efaa8b4fbb5d23bf1c5537a78514aaf2fc31db5fed3f1f2394fb9f4900",
+      "sha256": "aec7041cabb1b04b6a333632ce5bd45bfab553d3e6b23f4cc029b5ac49438c1f"
+    }
+  ],
+  "kernel_changed": false,
+  "shader_cache_generation_unchanged": true,
+  "telemetry_fence_semantics": "052 lifetime traces and tracker use scheduler epoch/completion IDs; they are not hardware fence IDs"
+}

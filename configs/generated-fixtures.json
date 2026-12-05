@@ -1,0 +1,218 @@
+[
+  {
+    "header": "experiments/hakios/tests/fixtures/argbuf_res_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/argbuf_res.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/ballot_id_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/ballot_id.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/bytes_id_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/bytes_id.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/clz_id_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/clz_id.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/depth_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/depth_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/dual_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/dual_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/fill_id_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/fill_id.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/null_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/null_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/pack_id_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/pack_id.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tex_col16_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tex_col16.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tex_copy_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tex_copy.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tex_fill_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tex_fill.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tex_fill_h_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tex_fill_h.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tex_sample_gid_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tex_sample_gid.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_attr_vs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_attr_vs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_cflat_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_cflat_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_color_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_color_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_color_vs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_color_vs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_ctex_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_ctex_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_dbuf_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_dbuf_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_dpos_vs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_dpos_vs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_dwrite_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_dwrite_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_fb_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_fb_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_fc_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_fc_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_flat_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_flat_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_flat_vs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_flat_vs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_mrt1_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_mrt1_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_mrt_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_mrt_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_null_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_null_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_pos_vs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_pos_vs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_shadow_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_shadow_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_tex_fs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_tex_fs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/tri_upos_vs_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/tri_upos_vs.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/undef_phi_id_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/undef_phi_id.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/uniform_id_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/uniform_id.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  },
+  {
+    "header": "experiments/hakios/tests/fixtures/width_id_bc.hpp",
+    "source": "experiments/hakios/tools/kernels/width_id.ll",
+    "origin": "HakiOS hand-authored MIT LLVM IR",
+    "regenerate": "llvm-as and tools/bc-header.py"
+  }
+]

@@ -1,0 +1,1 @@
+051 independent A640 port. Apply native-a640.patch to the normalized baseline-source created by analysis/hackios051/prepare_sources.py. AIR sources are compiled into a separate archive; existing Mesa backend archives remain unchanged. Build and validation receipts are in analysis/hackios051. Do not apply to the mainline or replay a device operation.

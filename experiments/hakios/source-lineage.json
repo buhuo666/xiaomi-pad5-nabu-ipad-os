@@ -1,0 +1,104 @@
+{
+  "baseline": "hackios054",
+  "upstream": "https://github.com/oosexgang/hakios-xnu-kernel",
+  "commit": "62e09f850f1f713192228cb9031da256033ede93",
+  "component": "components/metal/plugin",
+  "objects": [
+    {
+      "object": "pm4",
+      "source": "experiments/hakios/src/pm4.cpp",
+      "sha256": "1069d3213e342fc9a0b12c13b3c8928e1c381dc85518ffc9729b576b0a93b490"
+    },
+    {
+      "object": "gpu",
+      "source": "experiments/hakios/src/gpu.cpp",
+      "sha256": "7fcbab0ddee7e06b1014582f2a68d8e12e37c787271cdca4ce938c4b818bc252"
+    },
+    {
+      "object": "command",
+      "source": "experiments/hakios/src/command.cpp",
+      "sha256": "d936a07720bcc021c3a8d6fe4e4e9aad94b1f6e1999ee900a31d8f37f423983d"
+    },
+    {
+      "object": "compute",
+      "source": "experiments/hakios/src/compute.cpp",
+      "sha256": "b3be0d51edea072dacc2b17d3132edb8727a94d35ce672a6284d8421cd6b6d19"
+    },
+    {
+      "object": "texture",
+      "source": "experiments/hakios/src/texture.cpp",
+      "sha256": "ed2213bd5960705c68f0acc8d6fbd94ecbc6b356effba93b2e44608c0018c077"
+    },
+    {
+      "object": "render",
+      "source": "experiments/hakios/src/render.cpp",
+      "sha256": "c008a1cc10c87522330fdd6303a59313cf969707c0750c3f7f5233a4e851d23f"
+    },
+    {
+      "object": "link",
+      "source": "experiments/hakios/src/link.cpp",
+      "sha256": "03d122a8602f70ce7c43891141f99f00e35dea5d36e8d10257b82719cabe86b7"
+    },
+    {
+      "object": "compiler",
+      "source": "experiments/hakios/src/compiler.cpp",
+      "sha256": "438928fd4817ef9d2e84e5a3435c362d5ed77e1b8ed0b9dccd68c3d6a47f9dfe"
+    },
+    {
+      "object": "metallib",
+      "source": "experiments/hakios/src/metallib.cpp",
+      "sha256": "f8152f4bf9369f9e7a72e2ed8f874e988b2c776240a3994ff15306d1209f4382"
+    },
+    {
+      "object": "c_api",
+      "source": "experiments/hakios/src/c_api.cpp",
+      "sha256": "70ca2688dd6d2289e17e92b1fb8483f11f45693c93f43db67b7ab5e7da194743"
+    },
+    {
+      "object": "fake_gpu",
+      "source": "experiments/hakios/src/fake_gpu.cpp",
+      "sha256": "771f9e11f83829b6d71890d38e17b7e19339524f6c024d74b2e257814f069a05"
+    },
+    {
+      "object": "adaptive024",
+      "source": "experiments/hakios/src/adaptive024.cpp",
+      "sha256": "462dd1c366be7a29a9790ff557f082cd11e118611acbf4419b62623c219432e4"
+    },
+    {
+      "object": "detail_profile",
+      "source": "experiments/hakios/src/detail_profile.cpp",
+      "sha256": "580a80976b2d7671ee3eab82123f4abb3052ba8cd494e71942fed58c58468ced"
+    },
+    {
+      "object": "daily_tracker",
+      "source": "experiments/hakios/src/daily_tracker.cpp",
+      "sha256": "14ed8d4b5da30386d8c49c187b7c7882a51831287c92f9f9dbe08eba04cf5e6d"
+    },
+    {
+      "object": "nabu_transport",
+      "source": "experiments/hakios/src/nabu_transport.cpp",
+      "sha256": "aec7041cabb1b04b6a333632ce5bd45bfab553d3e6b23f4cc029b5ac49438c1f"
+    },
+    {
+      "object": "nabu_iokit",
+      "source": "experiments/hakios/src/nabu_iokit.cpp",
+      "sha256": "e46a1aa4e21f76b3441abab680d266975d90ca8855f462fe86b995fe3932cdb3"
+    },
+    {
+      "object": "life",
+      "source": "experiments/hakios/src/life.cpp",
+      "sha256": "34143ac9e1158ceab458269cd36967b146a13d0f84511bb7e434e1f6577f124d"
+    },
+    {
+      "object": "plugin",
+      "source": "experiments/hakios/plugin/HakiosMetalCA.m",
+      "sha256": "864d11159ca3d542df4bcae09a0ffd03873fd8f6ca9285114a4f296edd8637d5"
+    },
+    {
+      "object": "ca_paths",
+      "source": "experiments/hakios/plugin/ca_paths.c",
+      "sha256": "a9ba0a60b112fb00ba597257925f1585602eaba9b80ad5cd6f1eaa07c2b4707c"
+    }
+  ],
+  "geometry055_default": false
+}

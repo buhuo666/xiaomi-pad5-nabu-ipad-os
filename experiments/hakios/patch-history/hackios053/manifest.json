@@ -1,0 +1,15 @@
+{
+  "baseline": "hackios052 (unchanged051 command/render)",
+  "changes": [
+    {
+      "path": "src/command.cpp",
+      "baseline": "D:\\NabuBuild\\hackios051\\source\\src\\command.cpp",
+      "candidate": "D:\\NabuBuild\\hackios053\\src\\command.cpp"
+    },
+    {
+      "path": "src/render.cpp",
+      "baseline": "D:\\NabuBuild\\hackios051\\source\\src\\render.cpp",
+      "candidate": "D:\\NabuBuild\\hackios053\\src\\render.cpp"
+    }
+  ]
+}

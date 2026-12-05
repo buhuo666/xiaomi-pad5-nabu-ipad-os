@@ -1,0 +1,39 @@
+--- a/src/command.cpp
++++ b/src/command.cpp
+@@ -409,11 +409,16 @@
+     Tune& t = tune_[key];
+     t.passes++;
+     // (a few sysmem times first: one heavy frame is not a heavy pass)
+-    if (t.runs[0] < 4) return 0;
++    // A draw-count/fetch-weight choice can start in GMEM. After four such
++    // samples, collect the missing sysmem samples instead of remaining there
++    // forever. Zero still means the original draw-count policy decides.
++    if (t.runs[0] < 4) return t.runs[1] >= 4 ? -1 : 0;
+     if (t.runs[1] == 0) return t.us[0] >= kHeavySysmemUs && t.passes % 16 == 4 ? 1 : 0;
+     const bool tiles = t.us[1] < 0.85 * t.us[0];
+-    if (t.passes % kLikeRetry == 0) return tiles ? 0 : (t.us[0] >= kHeavySysmemUs ? 1 : 0);
+-    return tiles ? 1 : 0;
++    // Negative is a measured sysmem choice, including a periodic trial. It
++    // must not fall through to the draw-count rule and select GMEM again.
++    if (t.passes % kLikeRetry == 0) return tiles ? -1 : (t.us[0] >= kHeavySysmemUs ? 1 : -1);
++    return tiles ? 1 : -1;
+ }
+ 
+ namespace {
+--- a/src/render.cpp
++++ b/src/render.cpp
+@@ -3750,8 +3750,12 @@
+             // tuned branch's below, whose keys have the draws' class in their low byte)
+             const uint64_t like = ((kind * 0x100000001b3ull ^ (uint64_t(ordinal) << 8 | 0xa5)) & ~adaptive024::kTokenBit) | 1;
+             if (tuning_ && !(gmemOff_ & kGmemByDrawsAlone)) tuneKey = like;
+-            promoted = tuneKey != 0 && plan.samples <= 1 && queue_.likeVerdict(like) > 0;
+-            if (promoted) {
++            const int measured = tuneKey != 0 && plan.samples <= 1 ? queue_.likeVerdict(like) : 0;
++            promoted = measured > 0;
++            if (measured < 0) {
++                gmem = false;
++                gmemWhy_ = "measured sysmem choice or missing-mode trial";
++            } else if (promoted) {
+                 // tiles alone: its like's times say so whatever its draws (the bar's other side, as below)
+             } else if (peak != 0 && peak < gmemMinDraws_ / 2) {
+                 gmem = false;

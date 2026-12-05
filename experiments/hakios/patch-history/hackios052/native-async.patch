@@ -1,0 +1,170 @@
+--- a/include/nabu_transport.hpp
++++ b/include/nabu_transport.hpp
+@@ -22,7 +22,7 @@
+     virtual void releaseSurface(uintptr_t) {}
+ };
+ 
+-// hackios001 is CP-only: no A635 shader/register stream is permitted on A640.
++// A640 native transport. Scheduler completion IDs differ from hardware fences.
+ class NabuTransport final : public hakios::metal::Transport {
+ public:
+     explicit NabuTransport(std::unique_ptr<NativeApi> api);
+@@ -43,6 +43,8 @@
+     NativeAdrenoAbiParams params_{};
+     NativeAdrenoAbiDeviceInfo info_{};
+     NativeAdrenoAbiSubmitCaps caps_{};
++    NativeAdrenoAbiAsyncCaps async_{};
++    std::mutex submitMutex_; // Admission order; completion waits never hold this.
+     std::mutex mutex_;
+     std::map<uint64_t,uint64_t> free_;
+     std::unordered_map<uint32_t,Buffer> buffers_;
+@@ -51,7 +53,7 @@
+     bool ready_ = false;
+     uint64_t reserve(uint64_t bytes);
+     void release(uint64_t iova, uint64_t bytes);
+-    int submit(hakios::metal::MsmGemSubmit& request);
++    int submit(hakios::metal::MsmGemSubmit& request, std::unique_lock<std::mutex>& stateLock);
+     int wait(uint64_t nativeFence, const hakios::metal::MsmTimespec& deadline);
+     int cpStream(const Buffer& command, uint64_t offset, uint64_t bytes,
+                  const std::vector<NativeAdrenoAbiSubmitResourceV2>& resources) const;
+--- a/src/nabu_transport.cpp
++++ b/src/nabu_transport.cpp
+@@ -37,6 +37,11 @@
+         *why="hackios004: native GMEM base/size differs from compiled A640 profile";
+         return ENOTSUP;
+     }
++    e=api_->call(NativeAdrenoMethodQueryAsync,nullptr,0,&async_,sizeof(async_));
++    if(e || async_.version!=NativeAdrenoAsyncVersion || !async_.max_jobs || !async_.epoch) {
++        *why="hackios052: native asynchronous submission is unavailable";
++        return e?e:ENOTSUP;
++    }
+     free_.emplace(info_.va_start,info_.va_size);
+     ready_ = true;
+     return 0;
+@@ -68,13 +73,15 @@
+     if (deadline.seconds < 0 || deadline.nanoseconds < 0 || deadline.nanoseconds >= 1000000000 ||
+         uint64_t(deadline.seconds) > uint64_t(INT64_MAX-999999999)/1000000000) return EINVAL;
+     int64_t at=deadline.seconds*1000000000+deadline.nanoseconds,now=api_->nowNs();
+-    NativeAdrenoAbiWaitFence w{fence,uint64_t(at>now ? at-now : 0)};
+-    int e=api_->call(NativeAdrenoMethodWaitFence,&w,sizeof(w),nullptr,0);
+-    if (!e) {std::atomic_thread_fence(std::memory_order_acquire);h020completed(this,caps_.epoch,fence);l17done(caps_.epoch,fence);}
++    NativeAdrenoAbiCompletionWait w{fence,uint64_t(at>now ? at-now : 0),async_.epoch};
++    int e=api_->call(NativeAdrenoMethodWaitCompletion,&w,sizeof(w),nullptr,0);
++    if (!e) {std::atomic_thread_fence(std::memory_order_acquire);h020completed(this,async_.epoch,fence);l17done(async_.epoch,fence);}
+     return e;
+ }
+ 
+ int NabuTransport::call(uint32_t request,void* data,size_t size) {
++    std::unique_lock<std::mutex> admission(submitMutex_,std::defer_lock);
++    if(request==kGemSubmit)admission.lock();
+     std::unique_lock<std::mutex> lock(mutex_);
+     if (!ready_) return ENODEV;
+     if (!data) return EINVAL;
+@@ -167,7 +174,7 @@
+         if(!e)queues_.erase(it);
+         return e;
+     }
+-    case kGemSubmit: {RECORD(MsmGemSubmit);return submit(r);}
++    case kGemSubmit: {RECORD(MsmGemSubmit);return submit(r,lock);}
+     case kWaitFence: {
+         RECORD(MsmWaitFence);
+         auto it=fences_.find(r.fence);
+@@ -177,7 +184,16 @@
+     case kGemCpuPrep: {
+         RECORD(MsmGemCpuPrep);
+         auto it=buffers_.find(r.handle);if(it==buffers_.end())return ENOENT;
+-        auto f=it->second.lastFence;auto timeout=r.timeout;lock.unlock();return wait(f,timeout);
++        // Cross-queue completion IDs may finish out of numeric order.
++        // CPU access waits for all users of this BO, not only its last token.
++        auto timeout=r.timeout;
++        if(timeout.seconds<0 || timeout.nanoseconds<0 || timeout.nanoseconds>=1000000000 ||
++           uint64_t(timeout.seconds)>uint64_t(INT64_MAX-999999999)/1000000000)return EINVAL;
++        const int64_t at=timeout.seconds*1000000000+timeout.nanoseconds,now=api_->nowNs();
++        NativeAdrenoAbiBoWait w{it->second.native,uint64_t(at>now?at-now:0),async_.epoch};
++        lock.unlock();int e=api_->call(NativeAdrenoMethodWaitBoIdle,&w,sizeof(w),nullptr,0);
++        if(!e)std::atomic_thread_fence(std::memory_order_acquire);
++        return e;
+     }
+     case kGemCpuFini: {
+         RECORD(MsmGemCpuFini);
+@@ -283,7 +299,7 @@
+     return 0;
+ }
+ 
+-int NabuTransport::submit(MsmGemSubmit& r) {
++int NabuTransport::submit(MsmGemSubmit& r, std::unique_lock<std::mutex>& stateLock) {
+     auto q=queues_.find(r.queueid);
+     if(q==queues_.end() || r.flags!=kPipe3D || r.nr_in_syncobjs || r.nr_out_syncobjs ||
+         !r.nr_bos || !r.nr_cmds || r.nr_bos>caps_.max_resources || r.nr_cmds>caps_.max_ibs || !r.bos || !r.cmds)return EINVAL;
+@@ -307,32 +323,46 @@
+         if(e)return e;
+         ibs.push_back({c.submit_idx,0,c.submit_offset,c.size});
+     }
+-    uint64_t length=sizeof(NativeAdrenoAbiSubmitV2)+ibs.size()*sizeof(ibs[0])+resources.size()*sizeof(resources[0]);
++    const uint64_t innerLength=sizeof(NativeAdrenoAbiSubmitV2)+ibs.size()*sizeof(ibs[0])+resources.size()*sizeof(resources[0]);
++    const uint64_t length=sizeof(NativeAdrenoAbiSubmitAsync)+innerLength;
+     if(length>caps_.max_packet_bytes)return E2BIG;
+-    // uint64_t storage keeps all ABI records naturally aligned.
+-    // All transmitted bytes are initialized by the three copies below; the ABI
+-    // sizes are multiples of eight. Oversize packets retain the original path.
+-    static_assert(sizeof(NativeAdrenoAbiSubmitV2)%8 == 0 &&
+-                  sizeof(NativeAdrenoAbiSubmitIbV2)%8 == 0 &&
+-                  sizeof(NativeAdrenoAbiSubmitResourceV2)%8 == 0, "aligned ABI");
++    static_assert(sizeof(NativeAdrenoAbiSubmitAsync)%8==0 && sizeof(NativeAdrenoAbiSubmitV2)%8==0 &&
++                  sizeof(NativeAdrenoAbiSubmitIbV2)%8==0 && sizeof(NativeAdrenoAbiSubmitResourceV2)%8==0,"aligned ABI");
+     uint64_t localPacket[512];
+-    const bool local = h022::enabled(h022::Transport) && length <= sizeof(localPacket);
+-    std::vector<uint64_t> packet;
+-    if (!local) packet.resize((length+7)/8);
+-    NativeAdrenoAbiSubmitV2 h{NativeAdrenoSubmitVersion,sizeof(h),uint32_t(length),0,
+-        r.nr_cmds,r.nr_bos,sizeof(h),uint32_t(sizeof(h)+ibs.size()*sizeof(ibs[0])),
+-        q->second,caps_.epoch,0,0,0};
+-    auto* p=reinterpret_cast<uint8_t*>(local ? localPacket : packet.data());
++    const bool local=h022::enabled(h022::Transport) && length<=sizeof(localPacket);
++    std::vector<uint64_t> packet;if(!local)packet.resize((length+7)/8);
++    auto*p=reinterpret_cast<uint8_t*>(local?localPacket:packet.data());
++    const NativeAdrenoAbiSubmitAsync outer{NativeAdrenoAsyncVersion,uint32_t(length),sizeof(outer),uint32_t(innerLength),
++        uint32_t(length),0,uint32_t(length),0,async_.epoch};
++    const NativeAdrenoAbiSubmitV2 h{NativeAdrenoSubmitVersion,sizeof(h),uint32_t(innerLength),0,
++        r.nr_cmds,r.nr_bos,sizeof(h),uint32_t(sizeof(h)+ibs.size()*sizeof(ibs[0])),q->second,caps_.epoch,0,0,0};
++    std::memcpy(p,&outer,sizeof(outer));p+=sizeof(outer);
+     std::memcpy(p,&h,sizeof(h));std::memcpy(p+h.ib_offset,ibs.data(),ibs.size()*sizeof(ibs[0]));
+-    std::memcpy(p+h.resource_offset,resources.data(),resources.size()*sizeof(resources[0]));
+-    NativeAdrenoAbiSubmitV2Reply reply{};
+-    std::atomic_thread_fence(std::memory_order_release);
+-    int e=api_->call(NativeAdrenoMethodSubmitV2,p,length,&reply,sizeof(reply));
+-    h020submitted(this,reply.epoch,reply.fence,&bos[0].handle,r.nr_bos,sizeof(*bos),!e&&reply.epoch==caps_.epoch&&reply.fence);
++    std::memcpy(p+h.resource_offset,resources.data(),resources.size()*sizeof(resources[0]));p-=sizeof(outer);
++    // CommandBuffer retains command/resource owners throughout admission.
++    // Keep admission ordered, but unlock state during the capacity sleep so
++    // completions and resource retirement in this transport can progress.
++    const int64_t deadline=api_->nowNs()+5000000000ll;
++    NativeAdrenoAbiAsyncReply reply{};int e=0;
++    for(;;) {
++        std::atomic_thread_fence(std::memory_order_release);
++        e=api_->call(NativeAdrenoMethodSubmitAsync,p,length,&reply,sizeof(reply));
++        if(e!=EBUSY)break; // Only an explicit, unaccepted Busy can be tried again.
++        const int64_t now=api_->nowNs();if(now>=deadline){e=ETIMEDOUT;break;}
++        NativeAdrenoAbiCapacityWait w{uint64_t(deadline-now),async_.epoch};
++        stateLock.unlock();e=api_->call(NativeAdrenoMethodWaitCapacity,&w,sizeof(w),nullptr,0);stateLock.lock();
++        if(e)break;
++    }
++    const bool accepted=!e&&reply.epoch==async_.epoch&&reply.completion;
++    h020submitted(this,async_.epoch,reply.completion,&bos[0].handle,r.nr_bos,sizeof(*bos),accepted);
+     if(e)return e;
+-    if(reply.epoch!=caps_.epoch || !reply.fence)return EIO;
+-    r.fence=nextFence_++;fences_.emplace(r.fence,reply.fence);r.fence_fd=-1;
+-    const bool diag=l17active()!=0;for(uint32_t i=0;i<r.nr_bos;i++){buffers_.at(bos[i].handle).lastFence=reply.fence;if(diag)l17use(l17get(this,bos[i].handle),reply.epoch,reply.fence);}
+-    return 0;
+-}
+-}
++    if(!accepted)return EIO; // Never replay an accepted or uncertain response.
++    r.fence=nextFence_++;fences_.emplace(r.fence,reply.completion);r.fence_fd=-1;
++    const bool diag=l17active()!=0;
++    for(uint32_t i=0;i<r.nr_bos;i++) {
++        buffers_.at(bos[i].handle).lastFence=reply.completion;
++        if(diag)l17use(l17get(this,bos[i].handle),async_.epoch,reply.completion);
++    }
++    return 0;
++}
++}

@@ -1,0 +1,254 @@
+--- a/crates/metal2vulkan-runtime/src/copied.rs
++++ b/crates/metal2vulkan-runtime/src/copied.rs
+@@ -44,6 +44,10 @@
+ #[path = "nabu_copied_pages.rs"]
+ mod owned_pages;
+ 
++#[cfg(any(target_os = "macos", target_os = "ios"))]
++#[path = "nabu_dirty_pages.rs"]
++mod native_dirty;
++
+ /// A device's live copied host buffers, compared at each commit and each batch's completion.
+ #[derive(Default)]
+ pub(crate) struct CopiedBuffers {
+@@ -74,6 +78,13 @@
+     copy: NonNull<u8>,
+     /// The bytes the pages and the copy last agreed on.
+     snapshot: Box<[u8]>,
++    #[cfg(any(target_os = "macos", target_os = "ios"))]
++    cpu_log: Option<native_dirty::Cursor>,
++    #[cfg(any(target_os = "macos", target_os = "ios"))]
++    gpu_log: Option<native_dirty::Cursor>,
++    sync_calls: u64,
++    scanned_bytes: u64,
++    possible_bytes: u64,
+ }
+ 
+ // SAFETY: the pointers name the caller's pages, which stay mapped while the buffer's import lives
+@@ -136,6 +147,13 @@
+         }
+         // SAFETY: the copy is `length` bytes nothing else uses yet (the caller's).
+         unsafe { std::ptr::copy_nonoverlapping(snapshot.as_ptr(), copy.as_ptr(), length) };
++        #[cfg(any(target_os = "macos", target_os = "ios"))]
++        let cpu_log = native_dirty::Cursor::new(pages, length, false);
++        // The private mapping is removed from Placement.mapped by both
++        // buffer creation paths: only this registry writes it on the CPU.
++        // Native GPU submissions publish writes through retained physical spans.
++        #[cfg(any(target_os = "macos", target_os = "ios"))]
++        let gpu_log = native_dirty::Cursor::new(copy, length, true);
+         let id = self.next.fetch_add(1, Ordering::Relaxed);
+         lock(&self.entries).push(Entry {
+             id,
+@@ -144,6 +162,11 @@
+             _owned_pages: owned_pages,
+             copy,
+             snapshot,
++            #[cfg(any(target_os = "macos", target_os = "ios"))]
++            cpu_log,
++            #[cfg(any(target_os = "macos", target_os = "ios"))]
++            gpu_log,
++            sync_calls: 0, scanned_bytes: 0, possible_bytes: 0,
+         });
+         self.live.fetch_add(1, Ordering::Relaxed);
+         Ok(Copied {
+@@ -161,7 +184,7 @@
+         let mut moved = 0u64;
+         for entry in lock(&self.entries).iter_mut() {
+             // SAFETY: the entry's pointers are live while it is registered (`Entry`).
+-            moved += unsafe { sync(entry.pages, entry.copy, &mut entry.snapshot, false) };
++            moved += unsafe { entry.synchronize(false) };
+         }
+         counts.copied_copied_in(moved);
+     }
+@@ -176,9 +199,62 @@
+         let mut moved = 0u64;
+         for entry in lock(&self.entries).iter_mut() {
+             // SAFETY: the entry's pointers are live while it is registered (`Entry`).
+-            moved += unsafe { sync(entry.copy, entry.pages, &mut entry.snapshot, true) };
++            moved += unsafe { entry.synchronize(true) };
+         }
+         counts.copied_merged_back(moved);
++    }
++}
++
++impl Entry {
++    /// Keep the original byte merge, snapshot updates and CPU conflict rule;
++    /// the journal changes only which ranges need comparing. The entries lock
++    /// still retains both mappings and excludes concurrent registry operations.
++    unsafe fn synchronize(&mut self, keep_cpu: bool) -> u64 {
++        let length = self.snapshot.len();
++        #[cfg(any(target_os = "macos", target_os = "ios"))]
++        let (stamp, ranges) = {
++            let source = if keep_cpu { &self.gpu_log } else { &self.cpu_log };
++            match source {
++                Some(source) => source.plan(length),
++                None => (None, vec![0..length as u64]),
++            }
++        };
++        #[cfg(not(any(target_os = "macos", target_os = "ios")))]
++        let ranges = vec![0..length as u64];
++        let (from, to) = if keep_cpu { (self.copy, self.pages) } else { (self.pages, self.copy) };
++        let mut moved = 0;
++        let mut scanned = 0;
++        for range in ranges {
++            let start = range.start as usize;
++            let end = range.end as usize;
++            scanned += range.end - range.start;
++            // SAFETY: journal ranges are clipped to the retained mapping and
++            // disjoint. Preserve the snapshot's original byte offsets.
++            let count = unsafe { sync(
++                NonNull::new_unchecked(from.as_ptr().add(start)),
++                NonNull::new_unchecked(to.as_ptr().add(start)),
++                &mut self.snapshot[start..end], keep_cpu) };
++            moved += count;
++            #[cfg(any(target_os = "macos", target_os = "ios"))]
++            if count != 0 {
++                let destination = if keep_cpu { &self.cpu_log } else { &self.gpu_log };
++                if let Some(destination) = destination { destination.wrote(range); }
++            }
++        }
++        #[cfg(any(target_os = "macos", target_os = "ios"))]
++        {
++            let source = if keep_cpu { &mut self.gpu_log } else { &mut self.cpu_log };
++            if let Some(source) = source { source.complete(stamp); }
++        }
++        self.sync_calls += 1;
++        self.scanned_bytes += scanned;
++        self.possible_bytes += length as u64;
++        if self.sync_calls <= 4 || self.sync_calls % 1024 == 0 {
++            eprintln!("nabu dirty256: entry={} merge={} calls={} scanned={} whole={} total_scanned={} total_whole={} moved={}",
++                self.id, keep_cpu, self.sync_calls, scanned, length,
++                self.scanned_bytes, self.possible_bytes, moved);
++        }
++        moved
+     }
+ }
+ 
+--- /dev/null
++++ b/crates/metal2vulkan-runtime/src/nabu_dirty_pages.rs
+@@ -0,0 +1,125 @@
++//! Nabu's independent physical-page journal. The kernel owns the watch and
++//! retained UPL; callbacks report byte offsets from this exact (possibly
++//! unaligned) alias. Publication stamps are sequence numbers, never clocks.
++use crate::dirty_pages::{DirtyPages, DirtyStamp};
++use std::ops::Range;
++use std::ptr::NonNull;
++use std::sync::{Arc, Mutex};
++
++#[repr(C)]
++#[derive(Default)]
++struct Request {
++    address: u64, bytes: u64, stamp: u64, epochs: u64,
++    offset: u64, length: u64,
++    mode: u32, pages: u32, status: u32, reserved: u32,
++}
++const _: () = assert!(std::mem::size_of::<Request>() == 64);
++const CREATE: u64 = 0xc0404e50;
++const BEGIN: u64 = 0xc0404e51;
++const PUBLISH: u64 = 0xc0404e52;
++const WROTE: u64 = 0xc0404e53;
++unsafe extern "C" {
++    fn open(path: *const std::ffi::c_char, flags: std::ffi::c_int, ...) -> std::ffi::c_int;
++    fn close(fd: std::ffi::c_int) -> std::ffi::c_int;
++    fn ioctl(fd: std::ffi::c_int, command: u64, ...) -> std::ffi::c_int;
++}
++struct Handle(i32);
++impl Drop for Handle { fn drop(&mut self) { unsafe { close(self.0); } } }
++struct Publication { stamp: DirtyStamp, epochs: Vec<u64>, failed: bool }
++pub(crate) struct NativePages {
++    fd: Arc<Handle>, offset: u64, bytes: u64,
++    state: Mutex<Publication>,
++}
++impl NativePages {
++    pub(crate) fn new(pointer: NonNull<u8>, bytes: usize, private: bool) -> Option<Self> {
++        // O_RDWR | O_CLOEXEC. Each cloned descriptor belongs to current_task,
++        // so an inherited descriptor cannot expose a parent's watch to a child.
++        let fd = unsafe { open(c"/dev/nabu-dirty".as_ptr(), 2 | 0x1000000) };
++        if fd < 0 { return None; }
++        let fd = Arc::new(Handle(fd));
++        let mut request = Request { address: pointer.as_ptr() as u64, bytes: bytes as u64,
++            mode: if private { 2 } else { 1 }, ..Default::default() };
++        if unsafe { ioctl(fd.0, CREATE, &mut request) } != 0 { return None; }
++        let pages = ((pointer.as_ptr() as usize & 4095) + bytes).div_ceil(4096);
++        if request.pages as usize != pages { return None; }
++        Some(Self { fd, offset: pointer.as_ptr() as u64 & 4095, bytes: bytes as u64,
++            state: Mutex::new(Publication { stamp: DirtyStamp(0), epochs: vec![u64::MAX; pages], failed: false }) })
++    }
++}
++impl DirtyPages for NativePages {
++    type Watch = Arc<dyn Send + Sync>;
++    fn watch(&self, _range: Range<u64>) -> Self::Watch {
++        // Creation watches the complete retained mapping. A subrange watch
++        // keeps that conservative superset alive through this shared fd.
++        self.fd.clone()
++    }
++    fn request(&self) -> DirtyStamp {
++        let mut request = Request::default();
++        if unsafe { ioctl(self.fd.0, BEGIN, &mut request) } != 0 { return DirtyStamp(0); }
++        DirtyStamp(request.stamp)
++    }
++    fn wait(&self, stamp: DirtyStamp) -> bool {
++        let mut state = self.state.lock().unwrap_or_else(|p| p.into_inner());
++        if stamp.0 == 0 || state.failed { return false; }
++        let mut request = Request { stamp: stamp.0, epochs: state.epochs.as_mut_ptr() as u64,
++            pages: state.epochs.len() as u32, ..Default::default() };
++        if unsafe { ioctl(self.fd.0, PUBLISH, &mut request) } != 0 {
++            state.stamp = DirtyStamp(0);
++            return false;
++        }
++        state.stamp = stamp;
++        true
++    }
++    fn changed(&self, since: DirtyStamp, out: &mut Vec<Range<u64>>) {
++        let state = self.state.lock().unwrap_or_else(|p| p.into_inner());
++        if state.failed || state.stamp.0 == 0 || since > state.stamp {
++            out.push(0..self.bytes); return;
++        }
++        append_ranges(&state.epochs, since.0, self.offset, self.bytes, out);
++    }
++    fn wrote(&self, range: Range<u64>) {
++        if range.is_empty() { return; }
++        let mut request = Request { offset: range.start, length: range.end - range.start,
++            ..Default::default() };
++        if unsafe { ioctl(self.fd.0, WROTE, &mut request) } != 0 {
++            self.state.lock().unwrap_or_else(|p| p.into_inner()).failed = true;
++        }
++    }
++    // Writer exclusion is deliberately not advertised. A notification may
++    // share a page with concurrent CPU/DMA writes, so include all writers.
++}
++
++pub(crate) fn append_ranges(epochs: &[u64], since: u64, offset: u64, bytes: u64,
++                            out: &mut Vec<Range<u64>>) {
++    for (i, &epoch) in epochs.iter().enumerate() {
++        if epoch != u64::MAX && epoch <= since { continue; }
++        let start = (i as u64 * 4096).saturating_sub(offset).min(bytes);
++        let end = ((i as u64 + 1) * 4096).saturating_sub(offset).min(bytes);
++        if start == end { continue; }
++        if let Some(last) = out.last_mut().filter(|last| last.end == start) { last.end = end; }
++        else { out.push(start..end); }
++    }
++}
++
++pub(crate) struct Cursor {
++    log: NativePages,
++    _watch: Arc<dyn Send + Sync>,
++    since: Option<DirtyStamp>,
++}
++impl Cursor {
++    pub(crate) fn new(pointer: NonNull<u8>, bytes: usize, private: bool) -> Option<Self> {
++        let log = NativePages::new(pointer, bytes, private)?;
++        let watch = log.watch(0..bytes as u64);
++        Some(Self { log, _watch: watch, since: None })
++    }
++    pub(crate) fn plan(&self, bytes: usize) -> (Option<DirtyStamp>, Vec<Range<u64>>) {
++        let stamp = self.log.request();
++        if !self.log.wait(stamp) { return (None, vec![0..bytes as u64]); }
++        let mut ranges = Vec::new();
++        if let Some(since) = self.since { self.log.changed(since, &mut ranges); }
++        else { ranges.push(0..bytes as u64); }
++        (Some(stamp), ranges)
++    }
++    pub(crate) fn complete(&mut self, stamp: Option<DirtyStamp>) { self.since = stamp; }
++    pub(crate) fn wrote(&self, range: Range<u64>) { self.log.wrote(range); }
++}

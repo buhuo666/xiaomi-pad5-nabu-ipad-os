@@ -1,0 +1,48 @@
+--- global054/render.cpp
++++ geometry055/render.cpp
+@@ -1,4 +1,6 @@
+ #include "adaptive024.hpp"
++#include "geometry055.hpp"
++#include "quad_class053.hpp"
+ #include "features.hpp"
+ // The render path (render.hpp): ONE draw of a Program into ONE colour target in SYSMEM mode, as compute.cpp encodes a
+ // dispatch -- the refusals first, by name, then the table, then the stream group by group under render::Options'
+@@ -3577,6 +3579,23 @@
+ 
+ #include "aux_discard015.inc"
+ #include "eligibility.inc"
++// Best-effort grouping for CPU-accessible quad inputs. Stale input affects selection only;
++// the unchanged GMEM eligibility gate still governs rendering correctness.
++static uint64_t quadClass053(const Program&p,const Draw&d,const Bindings&vs){
++ if(d.indirect||!d.indexBuffer||d.vertexCount!=6||d.instanceCount!=1||d.primitive!=Primitive::kTriangle||d.indexBuffer->gpuOnly())return 0;
++ const auto&a=p.vertexDescriptor.attributes[0];if(a.format!=VertexFormat::kFloat4||a.bufferIndex>=vs.buffers.size()||a.bufferIndex>=kMaxVertexBuffers)return 0;
++ const auto&l=p.vertexDescriptor.layouts[a.bufferIndex];const auto&b=vs.buffers[a.bufferIndex];
++ if(l.step!=VertexStep::kPerVertex||l.stepRate!=1||!b.buffer||b.buffer->gpuOnly()||b.offset>b.buffer->length()||a.offset>b.buffer->length()-b.offset)return 0;
++ return quad053::classify({b.buffer->contents(),b.buffer->length()},b.offset+a.offset,l.stride,{d.indexBuffer->contents(),d.indexBuffer->length()},d.indexOffset,d.indexType,d.baseVertex,d.viewport.width,d.viewport.height);
++}
++
++static uint64_t geometryKey055(const Program&p,const Draw&d,const Bindings&b){
++ if(!geometry055::mode()){geometry055::count(0);return 0;}
++ geometry055::count(1);const uint64_t c=quadClass053(p,d,b);
++ geometry055::count(c?2:3);if(c)geometry055::counters[4].store(c,std::memory_order_relaxed);
++ return c;
++}
++
+ bool CommandBuffer::draw(const Program& program, const RenderPass& pass, const Draw& d, const Bindings& vsBindings, const Bindings& fsBindings,
+                          const render::Options& options) {
+     return draw015(program,pass,d,vsBindings,fsBindings,options,nullptr);
+@@ -3724,6 +3743,7 @@
+             if(gmem && adaptiveMode024==1) {
+                 kind=render::tuneKeyOf(pass);ordinal=ordinals_[kind]++;
+                 uint64_t key=adaptive024::mix(kind,ordinal);
++                const uint64_t quad=geometryKey055(program,d,*vsb);if(quad)key=adaptive024::mix(key,quad);
+                 key=adaptive024::mix(key,uint32_t(pass.load));key=adaptive024::mix(key,uint32_t(pass.store));
+                 for(const auto&a:pass.more)if(a.texture){key=adaptive024::mix(key,uint32_t(a.load));key=adaptive024::mix(key,uint32_t(a.store));}
+                 const auto choice=adaptive024::begin(&queue_,this,key?key:1);
+@@ -4554,3 +4574,6 @@
+ }
+ 
+ }  // namespace hakios::metal
++
++extern "C" __attribute__((visibility("default"))) int hackios055_geometry_control(unsigned value){return geometry055::control(value);}
++extern "C" __attribute__((visibility("default"))) int hackios055_geometry_metrics(uint64_t*out,unsigned n){return geometry055::metrics(out,n);}

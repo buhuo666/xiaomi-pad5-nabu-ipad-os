@@ -1,0 +1,17 @@
+name: Source-only host checks
+on:
+  push:
+    branches: [main, 'codex/open-source-*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Publication audit and host regressions
+        run: python3 scripts/run_host_checks.py
+      - name: Address and undefined behavior checks
+        run: python3 scripts/run_host_checks.py --sanitize

@@ -1,0 +1,73 @@
+--- a/crates/metal2vulkan-runtime/src/copied.rs
++++ b/crates/metal2vulkan-runtime/src/copied.rs
+@@ -267,30 +267,57 @@
+             scanned += range.end - range.start;
+             // SAFETY: journal ranges are clipped to the retained mapping and
+             // disjoint. Preserve the snapshot's original byte offsets.
+-            let mut range_moved = 0;
++            #[cfg(any(target_os = "macos", target_os = "ios"))]
++            let destination = if keep_cpu { &self.cpu_log } else { &self.gpu_log };
++            #[cfg(any(target_os = "macos", target_os = "ios"))]
++            let mut written_pages: Vec<std::ops::Range<u64>> = Vec::new();
+             for pos in (start..end).step_by(HOST_WINDOW) {
+                 let stop = pos + (end - pos).min(HOST_WINDOW);
+                 let snapshot = &mut self.snapshot[pos..stop];
+                 let src = unsafe { from.add(pos) };
+                 let dst = unsafe { to.add(pos) };
++                // A clean private GPU window never touches a possibly aliased CPU page.
++                if keep_cpu && unsafe { libc::memcmp(src.as_ptr().cast(), snapshot.as_ptr().cast(), snapshot.len()) } == 0 {
++                    continue;
++                }
++                let mut compare = || {
++                    #[cfg(any(target_os = "macos", target_os = "ios"))]
++                    if destination.is_some() {
++                        // Align to the destination alias. The two mappings can have different offsets.
++                        let mut offset = 0;
++                        let mut count = 0;
++                        while offset < snapshot.len() {
++                            let page_left = 4096 - ((dst.as_ptr() as usize + offset) & 4095);
++                            let end = offset + page_left.min(snapshot.len() - offset);
++                            let bytes = unsafe { sync(src.add(offset), dst.add(offset),
++                                                      &mut snapshot[offset..end], keep_cpu) };
++                            if bytes != 0 {
++                                let touched = (pos + offset) as u64..(pos + end) as u64;
++                                if let Some(last) = written_pages.last_mut().filter(|r| r.end == touched.start) {
++                                    last.end = touched.end;
++                                } else {
++                                    written_pages.push(touched);
++                                }
++                            }
++                            count += bytes;
++                            offset = end;
++                        }
++                        return count;
++                    }
++                    unsafe { sync(src, dst, snapshot, keep_cpu) }
++                };
+                 let count = if keep_cpu {
+-                    // A clean private GPU window never touches a possibly aliased CPU page.
+-                    if unsafe { libc::memcmp(src.as_ptr().cast(), snapshot.as_ptr().cast(), snapshot.len()) } == 0 {
+-                        continue;
+-                    }
+                     let _write = HOST_ACCESS.write().unwrap_or_else(|p| p.into_inner());
+-                    unsafe { sync(src, dst, snapshot, true) }
++                    compare()
+                 } else {
+                     let _read = HOST_ACCESS.read().unwrap_or_else(|p| p.into_inner());
+-                    unsafe { sync(src, dst, snapshot, false) }
++                    compare()
+                 };
+-                range_moved += count;
+-            }
+-            moved += range_moved;
++                moved += count;
++            }
+             #[cfg(any(target_os = "macos", target_os = "ios"))]
+-            if range_moved != 0 {
+-                let destination = if keep_cpu { &self.cpu_log } else { &self.gpu_log };
+-                if let Some(destination) = destination { destination.wrote(range); }
++            if let Some(destination) = destination {
++                for touched in written_pages { destination.wrote(touched); }
+             }
+         }
+         #[cfg(any(target_os = "macos", target_os = "ios"))]

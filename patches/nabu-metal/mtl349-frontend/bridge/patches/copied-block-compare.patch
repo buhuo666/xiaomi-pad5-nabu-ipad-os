@@ -1,0 +1,100 @@
+--- a/crates/metal2vulkan-runtime/src/copied.rs
++++ b/crates/metal2vulkan-runtime/src/copied.rs
+@@ -199,32 +199,76 @@
+     let (from, to) = (from.as_ptr(), to.as_ptr());
+     let mut written = 0u64;
+     let mut at = 0;
++    // Keep the original eight-byte merge only for blocks with source changes.
++    // A block equal to the snapshot needs no destination read or write.
++    unsafe extern "C" {
++        fn memcmp(
++            a: *const std::ffi::c_void,
++            b: *const std::ffi::c_void,
++            count: usize,
++        ) -> std::ffi::c_int;
++    }
+     while at < snapshot.len() {
+-        let span = (snapshot.len() - at).min(8);
+-        let mut was = [0u8; 8];
+-        was[..span].copy_from_slice(&snapshot[at..at + span]);
+-        let mut now = [0u8; 8];
+-        // SAFETY: `span` bytes at `at` lie in `from` (the caller's).
+-        unsafe { std::ptr::copy_nonoverlapping(from.add(at), now.as_mut_ptr(), span) };
+-        if now != was {
+-            let mut there = [0u8; 8];
+-            if keep_to {
+-                // SAFETY: as above, in `to`.
+-                unsafe { std::ptr::copy_nonoverlapping(to.add(at), there.as_mut_ptr(), span) };
++        let end = at + (snapshot.len() - at).min(4096);
++        // SAFETY: both pointers cover end-at bytes; the registry lock keeps
++        // the entry and snapshot alive. No reference to externally mutable
++        // source memory is created, and the destination is untouched here.
++        if unsafe {
++            memcmp(
++                from.add(at).cast(),
++                snapshot.as_ptr().add(at).cast(),
++                end - at,
++            )
++        } == 0
++        {
++            at = end;
++            continue;
++        }
++        while at < end {
++            let part_end = at + (end - at).min(256);
++            // Sparse changes must not force the original merge across a
++            // whole 4KiB block: narrow changed blocks before byte merging.
++            if unsafe {
++                memcmp(
++                    from.add(at).cast(),
++                    snapshot.as_ptr().add(at).cast(),
++                    part_end - at,
++                )
++            } == 0
++            {
++                at = part_end;
++                continue;
+             }
+-            for byte in 0..span {
+-                if now[byte] == was[byte] {
+-                    continue;
++            while at < part_end {
++                let span = (part_end - at).min(8);
++                let mut was = [0u8; 8];
++                was[..span].copy_from_slice(&snapshot[at..at + span]);
++                let mut now = [0u8; 8];
++                // SAFETY: `span` bytes at `at` lie in `from` (the caller's).
++                unsafe { std::ptr::copy_nonoverlapping(from.add(at), now.as_mut_ptr(), span) };
++                if now != was {
++                    let mut there = [0u8; 8];
++                    if keep_to {
++                        // SAFETY: as above, in `to`.
++                        unsafe {
++                            std::ptr::copy_nonoverlapping(to.add(at), there.as_mut_ptr(), span)
++                        };
++                    }
++                    for byte in 0..span {
++                        if now[byte] == was[byte] {
++                            continue;
++                        }
++                        if !keep_to || there[byte] == was[byte] {
++                            // SAFETY: as above.
++                            unsafe { to.add(at + byte).write_volatile(now[byte]) };
++                            written += 1;
++                        }
++                        snapshot[at + byte] = now[byte];
++                    }
+                 }
+-                if !keep_to || there[byte] == was[byte] {
+-                    // SAFETY: as above.
+-                    unsafe { to.add(at + byte).write_volatile(now[byte]) };
+-                    written += 1;
+-                }
+-                snapshot[at + byte] = now[byte];
++                at += span;
+             }
+         }
+-        at += span;
+     }
+     written
+ }

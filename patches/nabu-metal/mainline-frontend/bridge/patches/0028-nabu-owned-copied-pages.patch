@@ -1,0 +1,130 @@
+diff --git a/crates/metal2vulkan-runtime/src/copied.rs b/crates/metal2vulkan-runtime/src/copied.rs
+--- a/crates/metal2vulkan-runtime/src/copied.rs
++++ b/crates/metal2vulkan-runtime/src/copied.rs
+@@ -40,6 +40,10 @@
+ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+ use std::sync::{Arc, Mutex};
+ 
++#[cfg(any(target_os = "macos", target_os = "ios"))]
++#[path = "nabu_copied_pages.rs"]
++mod owned_pages;
++
+ /// A device's live copied host buffers, compared at each commit and each batch's completion.
+ #[derive(Default)]
+ pub(crate) struct CopiedBuffers {
+@@ -62,8 +66,10 @@
+ /// A copy and the caller's pages it mirrors.
+ struct Entry {
+     id: u64,
+-    /// The caller's bytes (the buffer's `contents`).
++    /// A stable shared view on Apple; the caller pointer on other hosts.
+     pages: NonNull<u8>,
++    #[cfg(any(target_os = "macos", target_os = "ios"))]
++    _owned_pages: owned_pages::OwnedPages,
+     /// The copy's bytes, mapped.
+     copy: NonNull<u8>,
+     /// The bytes the pages and the copy last agreed on.
+@@ -109,6 +115,16 @@
+         copy: NonNull<u8>,
+         length: usize,
+     ) -> Result<Copied, NotCopied> {
++        // Keep the source object independently of the caller VA. Contents and
++        // import identity elsewhere still use that original caller address.
++        #[cfg(any(target_os = "macos", target_os = "ios"))]
++        let owned_pages = unsafe { owned_pages::OwnedPages::new(pages, length) }
++            .map_err(|status| match status {
++                3 | 6 => NotCopied::OutOfHostMemory,
++                _ => NotCopied::Unreadable,
++            })?;
++        #[cfg(any(target_os = "macos", target_os = "ios"))]
++        let pages = owned_pages.pointer();
+         let mut snapshot = Vec::new();
+         if snapshot.try_reserve_exact(length).is_err() {
+             return Err(NotCopied::OutOfHostMemory);
+@@ -124,6 +140,8 @@
+         lock(&self.entries).push(Entry {
+             id,
+             pages,
++            #[cfg(any(target_os = "macos", target_os = "ios"))]
++            _owned_pages: owned_pages,
+             copy,
+             snapshot,
+         });
+diff --git a/crates/metal2vulkan-runtime/src/nabu_copied_pages.rs b/crates/metal2vulkan-runtime/src/nabu_copied_pages.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/metal2vulkan-runtime/src/nabu_copied_pages.rs
+@@ -0,0 +1,73 @@
++// SPDX-License-Identifier: MIT
++// Run180: the copied registry owns this mapping until its entry is removed.
++use std::ptr::NonNull;
++
++unsafe extern "C" {
++    static mach_task_self_: u32;
++    fn mach_vm_remap(
++        target_task: u32,
++        target_address: *mut u64,
++        size: u64,
++        mask: u64,
++        flags: i32,
++        source_task: u32,
++        source_address: u64,
++        copy: i32,
++        current_protection: *mut i32,
++        maximum_protection: *mut i32,
++        inheritance: i32,
++    ) -> i32;
++    fn mach_vm_deallocate(task: u32, address: u64, size: u64) -> i32;
++}
++
++pub(super) struct OwnedPages {
++    pointer: NonNull<u8>,
++    length: u64,
++}
++
++// The entry's registry lock serializes accesses and removal. This value alone
++// owns the new mapping; its drop never deallocates the caller's address range.
++unsafe impl Send for OwnedPages {}
++
++impl OwnedPages {
++    /// Retain the same VM object without copying its bytes or raising permissions.
++    /// The caller's range is readable when this call succeeds; later changes to
++    /// that VA do not replace the object in this mapping.
++    pub(super) unsafe fn new(pointer: NonNull<u8>, length: usize) -> Result<Self, i32> {
++        let mut address = 0u64;
++        let (mut current, mut maximum) = (0i32, 0i32);
++        // XNU8796 vm_statistics.h: ANYWHERE | RETURN_DATA_ADDR. The latter
++        // preserves an unaligned source's offset within the retained pages.
++        let status = unsafe {
++            mach_vm_remap(mach_task_self_, &mut address, length as u64, 0,
++                          0x00000001 | 0x00100000, mach_task_self_,
++                          pointer.as_ptr() as u64, 0, &mut current, &mut maximum, 0)
++        };
++        if status != 0 {
++            return Err(status);
++        }
++        let owned = Self {
++            // VM_FLAGS_ANYWHERE chooses a non-null user mapping.
++            pointer: unsafe { NonNull::new_unchecked(address as *mut u8) },
++            length: length as u64,
++        };
++        if current & 1 == 0 {
++            // An initially unreadable range remains a failed import. Drop the
++            // newly created alias before returning KERN_PROTECTION_FAILURE.
++            return Err(2);
++        }
++        Ok(owned)
++    }
++
++    pub(super) fn pointer(&self) -> NonNull<u8> {
++        self.pointer
++    }
++}
++
++impl Drop for OwnedPages {
++    fn drop(&mut self) {
++        // mach_vm_deallocate rounds the data range to the pages returned by
++        // remap, including any leading offset. Only this alias is removed.
++        unsafe { mach_vm_deallocate(mach_task_self_, self.pointer.as_ptr() as u64, self.length); }
++    }
++}
