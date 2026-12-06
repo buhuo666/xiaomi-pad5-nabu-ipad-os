@@ -8,6 +8,26 @@ Repository: <https://github.com/buhuo666/xiaomi-pad5-nabu-ipad-os>
 
 This independent community project is not affiliated with or endorsed by Apple, Xiaomi or Qualcomm. Product names identify compatibility targets.
 
+## Feature status
+
+As of **December 6, 2026**, the following features have device-test evidence or user confirmation. ✅ means working within the stated scope; historical fixes and checks repeated on 054 are identified separately.
+
+| Feature | Status | Confirmed working scope |
+|---|---|---|
+| System boot | ✅ Working | iPadOS 16.5 / 20F66 boots to the desktop; confirmed on device with 054 |
+| Desktop and Settings | ✅ Working | Desktop rendering, Settings and everyday interaction accepted by the user on 054 |
+| Touch input | ✅ Working | Desktop and tested-app touch interaction accepted by the user on 054 |
+| Native GPU / Metal rendering | ✅ Working in tested scenes | Native paths verified for the desktop compositor, Settings, Safari / WebKit and Bilibili; not a claim of compatibility with every Metal app |
+| Safari browsing | ✅ Working | The original test page loads, scrolls and renders dynamic content; three on-page captures completed on 054 |
+| Bilibili playback | ✅ Working | Home, normal video playback and fullscreen accepted by the user on 054; not validation of every codec or hardware decoding |
+| 2.4GHz Wi-Fi connectivity | ✅ Working on the tested network | The channel-6 control on 053 passed system resolution, DNS, TCP and echo checks |
+| 5GHz Wi-Fi connectivity | ⚠️ Unresolved case | A channel-149 connection associated and obtained an IP, but DNS / TCP / ICMP failed; cause not established |
+| USB connection and file transfer | ✅ Working | Device identification, system-information reads, and AFC upload/retrieval of experiment files completed |
+| APFS data persistence | ✅ Working in tested workflows | Device records cover system/data volume mounting, saved experiment files and boot-log recovery |
+| Desktop edit-button rendering | ✅ Fix confirmed | The user confirmed the black edit-button artifact was gone on 009; later builds retain the channel fixes |
+
+Status applies to the stated device, build and scenarios. Other features are not marked as validated. Stable 120 distinct new frames/s and ≤8.33ms touch-to-display latency remain unvalidated; see the research status below and [validation results](docs/VALIDATION.md).
+
 ## What is published
 
 - Platform, display, input, USB, storage, wireless and power overlays, with build/check tools.
