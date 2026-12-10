@@ -1,0 +1,16 @@
+{
+  "branch": "gpu/hackios",
+  "gpu_route": "HakiOS native Metal -> AIR/NIR/IR3 -> PM4 (Adreno 640)",
+  "baseline": "hackios084 (hackios055/081 80-90 FPS baseline + 256-entry in-process shader RAM cache)",
+  "based_on_common_mainline": "2026-12-10-auth-r10-icloud-apns-compat",
+  "common_mainline_config": "configs/nabu-common-mainline.json",
+  "shader_compiler_source": "experiments/hakios/src/compiler.cpp",
+  "kernel_backing_cache_policy": "patches/nabu-gpu/NabuGpuBackingCachePolicy.h",
+  "upstream_references": [
+    "https://github.com/GIT-LINCC/nx789j-hakios-ios26",
+    "https://github.com/oosexgang/hakios-xnu-kernel",
+    "https://github.com/RigoLigoRLC/unixnu-adreno6xx",
+    "https://gitlab.freedesktop.org/mesa/mesa"
+  ],
+  "fairplay_drm_decryption_included": false
+}
