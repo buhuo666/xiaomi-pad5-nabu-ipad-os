@@ -25,10 +25,17 @@ def main():
  for name,source,includes in [
   ('all-use-tracker',NATIVE/'tests/tracker_reason_test.cpp',[]),
   ('quad-classifier',NATIVE/'experiments/geometry/quad_class_test.cpp',[NATIVE/'src',NATIVE/'experiments/geometry']),
-  ('geometry-control',ROOT/'scripts/tests/geometry_control.cpp',[NATIVE/'experiments/geometry'])]:
+  ('geometry-control',ROOT/'scripts/tests/geometry_control.cpp',[NATIVE/'experiments/geometry']),
+  ('kernel-backing-cache',ROOT/'patches/nabu-gpu/tests/kernel_backing_cache_test.cpp',[ROOT/'patches/nabu-gpu'])]:
   exe=out/(name+('.exe' if os.name=='nt' else ''))
   run(name+'-compile',[compiler,*flags,*['-I'+str(p) for p in includes],str(source),'-o',str(exe)])
   run(name,[str(exe)])
+ c_compiler=next((shutil.which(n) for n in ['clang-18','clang','gcc','cc'] if shutil.which(n)),None)
+ if c_compiler:
+  c_flags=['-std=c11','-Wall','-Wextra','-Werror']+(['-O1','-g','-fsanitize=address,undefined','-fno-sanitize-recover=all','-fno-omit-frame-pointer'] if args.sanitize else ['-O2'])
+  exe=out/('common-auth-policy'+('.exe' if os.name=='nt' else ''))
+  run('common-auth-policy-compile',[c_compiler,*c_flags,str(ROOT/'userland/common-mainline/tests/test_nabu_common_auth_policy.c'),'-o',str(exe)])
+  run('common-auth-policy',[str(exe)])
  env=os.environ.copy();installer=ROOT/'research/installer-r3';env['PYTHONPATH']=os.pathsep.join(str(installer/p) for p in ['installer','tools','tests'])
  run('adb-bytes',[sys.executable,'-B','-m','unittest','discover','-s',str(installer/'tests'),'-p','test_adb_bytes.py','-v'],env)
  result=dict(passed=True,hardware_tested=False,network_used=False,python_files=len(syntax),sanitize=args.sanitize,results=results)

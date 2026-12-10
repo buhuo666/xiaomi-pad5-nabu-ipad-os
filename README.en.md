@@ -1,6 +1,6 @@
 # Xiaomi Pad 5 · nabu · iPadOS port research
 
-[简体中文](README.md) · [Implementation](docs/IMPLEMENTATION.en.md) · [Engineering notes](docs/DEVELOPMENT-NOTES.en.md) · [Upstream credits](THIRD_PARTY.md) · [License](LICENSE)
+[简体中文](README.md) · [Common Mainline & Dual GPU Branches](docs/COMMON-MAINLINE-AND-GPU-BRANCHES.md) · [Implementation](docs/IMPLEMENTATION.en.md) · [Engineering notes](docs/DEVELOPMENT-NOTES.en.md) · [Upstream credits](THIRD_PARTY.md) · [License](LICENSE)
 
 Research on XNU, iPadOS userland compatibility and native hardware drivers for Xiaomi Pad 5 (nabu / Snapdragon 860, SM8150 family / Adreno 640). **This repository is for technical exchange: source, patches, tests and engineering experience. It does not distribute a complete OS or a ready-to-flash installer.**
 
@@ -10,14 +10,17 @@ This independent community project is not affiliated with or endorsed by Apple, 
 
 ## Feature status
 
-As of **December 6, 2026**, the following features have device-test evidence or user confirmation. ✅ means working within the stated scope; historical fixes and checks repeated on 054 are identified separately.
+As of **December 10, 2026**, the following features have device-test evidence or user confirmation. ✅ means working within the stated scope. The repository follows a **Common Mainline (`main`, all non-GPU fixes) + Dual GPU Branches (`gpu/m2vk` and `gpu/hackios`, each built on top of the latest `main`)** model; see [Common Mainline & Dual GPU Branches](docs/COMMON-MAINLINE-AND-GPU-BRANCHES.md). Apple ID, non-ADP iCloud sync, standalone native APNs, and Store capability compatibility are adapted from [GIT-LINCC/nx789j-hakios-ios26](https://github.com/GIT-LINCC/nx789j-hakios-ios26) (**FairPlay DRM key extraction and binary decryption are strictly excluded**).
 
 | Feature | Status | Confirmed working scope |
 |---|---|---|
-| System boot | ✅ Working | iPadOS 16.5 / 20F66 boots to the desktop; confirmed on device with 054 |
-| Desktop and Settings | ✅ Working | Desktop rendering, Settings and everyday interaction accepted by the user on 054 |
-| Touch input | ✅ Working | Desktop and tested-app touch interaction accepted by the user on 054 |
-| Native GPU / Metal rendering | ✅ Working in tested scenes | Native paths verified for the desktop compositor, Settings, Safari / WebKit and Bilibili; not a claim of compatibility with every Metal app |
+| System boot | ✅ Working | iPadOS 16.5 / 20F66 boots to the desktop; confirmed on device with 054 and `hackios084` |
+| Desktop and Settings | ✅ Working | Desktop rendering, Settings and everyday interaction accepted by the user |
+| Touch input | ✅ Working | Desktop and tested-app touch interaction accepted by the user |
+| Native GPU / Metal rendering (dual routes) | ✅ Working in tested scenes | Two independent GPU branches built on `main`: `gpu/hackios` (`hackios084` 80–90 FPS baseline + 256-entry shader RAM cache) and `gpu/m2vk` (Metal→Vulkan→Turnip + kernel large-BO cache policy) |
+| Apple ID / native Settings iCloud sign-in | ✅ Verified on device | `hackios084` completed `setup.icloud.com` HTTP 200 sign-in via `AAUIFollowUpExtension` + one-shot macOS `AAAbsintheSigner` NAC relay, then runs standalone after removing `nac_signer.conf` (credit: [nx789j-hakios-ios26](https://github.com/GIT-LINCC/nx789j-hakios-ios26)) |
+| App Store sign-in & catalog browsing | ✅ Verified on device | `auth.itunes.apple.com/auth/v1/native/fast` HTTP 200 and `amp-api-edge.apps.apple.com` HTTP 200 catalog browsing & download staging verified; **FairPlay DRM binary decryption excluded** |
+| Non-ADP iCloud sync & standalone APNs | ✅ Daemons live-loaded | `libnabu.icloud16`, `libnabu.apns16` (macOS 15 isolated `Apple iPhone Device CA` P12 kit), and `libnabu.compat16` verified loaded in `cdpd`/`cloudd`/`apsd`/`appstored` with zero crashes |
 | Safari browsing | ✅ Working | The original test page loads, scrolls and renders dynamic content; three on-page captures completed on 054 |
 | Bilibili playback | ✅ Working | Home, normal video playback and fullscreen accepted by the user on 054; not validation of every codec or hardware decoding |
 | 2.4GHz Wi-Fi connectivity | ✅ Working on the tested network | The channel-6 control on 053 passed system resolution, DNS, TCP and echo checks |

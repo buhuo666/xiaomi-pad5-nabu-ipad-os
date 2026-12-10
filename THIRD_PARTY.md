@@ -8,6 +8,7 @@ This is porting, adaptation and experimentation on existing open-source work. Or
 
 | 项目 / Project | 地址 / URL | 用途 / Role |
 |---|---|---|
+| nx789j-hakios-ios26 | https://github.com/GIT-LINCC/nx789j-hakios-ios26 | Apple ID / 非 ADP iCloud 同步、独立原生 APNs 签发套件、一次性 macOS `AAAbsintheSigner` NAC 中继及 App Store 能力兼容参考（`9432f60..5f00cf1`，复核至 `0ced619`，MPL-2.0 / MIT，不含 FairPlay DRM 解密） / Apple ID, non-ADP iCloud sync, standalone native APNs minting kit, one-shot macOS NAC relay, and App Store capability compat reference (excluding FairPlay DRM decryption) |
 | UniXNU | https://github.com/UniXNU/UniXNU | 模块架构、构建/平台组件 / modular architecture and platform integration |
 | UniXNU-nabu | https://github.com/zzweiqing/UniXNU-nabu | nabu板级与硬件参考 / board and hardware references |
 | SM8150 common | https://github.com/zzweiqing/UniXNU-sm8150-common | SoC描述与公共平台 / SoC descriptions and shared platform |
@@ -46,6 +47,7 @@ Kernel/platform pins are in the source lock and component gitlink list. A pin re
 | 组件 / Component | 固定版本 / Pin |
 |---|---|
 | HakiOS native graphics | `62e09f850f1f713192228cb9031da256033ede93`, `components/metal/plugin` |
+| nx789j-hakios-ios26 | `9432f60..5f00cf1` (reviewed through `0ced619`) |
 | UniXNU-nabu | `54b4f98457f8e9e232cc0a077c20d08d0b2f0ac9` |
 | SM8150 | `f363dcda920101a99e440ce3e8b68849122a3c0a` |
 | XNU8796 | `c54f35ca767986246321eb901baf8f5ff7923f6a` |
@@ -57,6 +59,7 @@ Kernel/platform pins are in the source lock and component gitlink list. A pin re
 ## 许可范围 / License scope
 
 - 本项目原创脚本、文档与新增代码按根MIT许可。/ Original project scripts, documents and additions use the root MIT license.
+- `userland/common-mainline/apns-mint/` 中移植自 `GIT-LINCC/nx789j-hakios-ios26` 的脚本与工具保留其 MPL-2.0 许可（见 `LICENSES/MPL-2.0.txt`）。/ Scripts and helpers ported from `GIT-LINCC/nx789j-hakios-ios26` under `userland/common-mainline/apns-mint/` retain MPL-2.0 (see `LICENSES/MPL-2.0.txt`).
 - `experiments/hakios` 基于HakiOS，保留其MIT作者声明；Mesa AIR文件保留各自声明。/ The HakiOS snapshot retains its MIT author notice; AIR/Mesa files retain their own notices.
 - A6xx GMU/电源等GPL-2.0-only文件保留Qualcomm声明和GPL文本；其他GPU整合文件按文件SPDX。/ GPL-2.0-only A6xx code retains Qualcomm notices and GPL text; other integration files follow their SPDX.
 - USB/平台部分使用BSD-2-Clause-Patent；历史XNU/HID补丁含APSL-2.0内容，不能由根MIT覆盖。/ Some platform/USB code is BSD-2-Clause-Patent; historical XNU/HID patches contain APSL-2.0 material, not relicensed by the root MIT.

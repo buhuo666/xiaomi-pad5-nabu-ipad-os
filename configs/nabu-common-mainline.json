@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "mainline_role": "non-gpu-common-mainline",
+  "policy": "All non-GPU fixes belong to common mainline; GPU branches (m2vk and hackios) build on top of latest common mainline.",
+  "promoted_from": "GPU389-test-r9 + nx789j-5f00cf1-port",
+  "auth_bundle_version": "2026-12-10-auth-r10-icloud-apns-compat",
+  "fairplay_drm_decryption_included": false,
+  "no_account_credentials": true,
+  "gpu_branches": {
+    "m2vk": {
+      "description": "Metal -> Vulkan -> Turnip + NativeAdreno kernel",
+      "kernel_default_config": "configs/nabu-kernel-default.json",
+      "metal_default_config": "configs/nabu-metal-default.json"
+    },
+    "hackios": {
+      "description": "HakiOS native Metal/PM4 (libhackios001-metal.dylib) + NativeAdreno kernel",
+      "workspace": "../HACKIOS-NABU"
+    }
+  },
+  "auth_libraries": [
+    {
+      "name": "libnabu.anisette16.dylib",
+      "target_apfs_path": "/lib/libnabu.anisette16.dylib",
+      "revision": "akd-v2",
+      "bytes": 73856,
+      "sha256": "71c63d65842d8fe4e9591c0bb52196ebc82c7a843a1f5f552243a1e6c9bfce5d",
+      "source_artifact": "artifacts/nabu-common-auth-mainline/libnabu.anisette16.dylib"
+    },
+    {
+      "name": "libnabu.keychain16.dylib",
+      "target_apfs_path": "/lib/libnabu.keychain16.dylib",
+      "revision": "kc-v2",
+      "bytes": 69392,
+      "sha256": "5a5b4edfff947a1aaff8a2c33f326a9ceb226a15ca44ce8ed933c248cce37392",
+      "source_artifact": "artifacts/nabu-common-auth-mainline/libnabu.keychain16.dylib"
+    },
+    {
+      "name": "libnabu.appleaccount16.dylib",
+      "target_apfs_path": "/lib/libnabu.appleaccount16.dylib",
+      "revision": "aa-r15",
+      "bytes": 112736,
+      "sha256": "b9fcad172598aa290526719343e18aaa89c87060cc264a3ae36b089569300479",
+      "source_artifact": "artifacts/nabu-common-auth-mainline/libnabu.appleaccount16.dylib"
+    },
+    {
+      "name": "libnabu.store16.dylib",
+      "target_apfs_path": "/lib/libnabu.store16.dylib",
+      "revision": "store-v8",
+      "bytes": 94496,
+      "sha256": "140f047c647a64820b0a7f4260b5e93d6dae290b9fceeadc3783b9188470d209",
+      "source_artifact": "artifacts/nabu-common-auth-mainline/libnabu.store16.dylib"
+    },
+    {
+      "name": "libnabu.icloud16.dylib",
+      "target_apfs_path": "/lib/libnabu.icloud16.dylib",
+      "revision": "icloud16-v1",
+      "bytes": 69344,
+      "sha256": "66f2b0e9c71aaa1567c2150d33ee7ed6e6a794a470ba2d5ed94cc98467148a3f",
+      "source_artifact": "artifacts/nabu-common-auth-mainline/libnabu.icloud16.dylib"
+    },
+    {
+      "name": "libnabu.apns16.dylib",
+      "target_apfs_path": "/lib/libnabu.apns16.dylib",
+      "revision": "apns16-v1",
+      "bytes": 69728,
+      "sha256": "eac6e7279e3221d7444a84721ee5517dee7c0b4c4e2cc2ace3ede351ba92ea0b",
+      "source_artifact": "artifacts/nabu-common-auth-mainline/libnabu.apns16.dylib"
+    },
+    {
+      "name": "libnabu.compat16.dylib",
+      "target_apfs_path": "/lib/libnabu.compat16.dylib",
+      "revision": "compat16-v1",
+      "bytes": 67888,
+      "sha256": "f4e1934f6e6dc363378619037b473dab68ce4808b00edb69697d1290349e7203",
+      "source_artifact": "artifacts/nabu-common-auth-mainline/libnabu.compat16.dylib"
+    }
+  ],
+  "inject_conf_lines": [
+    "/redwood/lib/libnabu.anisette16.dylib:/redwood/lib/libnabu.keychain16.dylib akd",
+    "/redwood/lib/libnabu.keychain16.dylib:/redwood/lib/libnabu.appleaccount16.dylib:/redwood/lib/libnabu.store16.dylib accountsd",
+    "/redwood/lib/libnabu.keychain16.dylib:/redwood/lib/libnabu.appleaccount16.dylib appleaccountd",
+    "/redwood/lib/libnabu.appleaccount16.dylib Preferences AAUIFollowUpExtension AppleIDSettings AppleAccountUIService AppleIDSetupUIService",
+    "/redwood/lib/libnabu.keychain16.dylib:/redwood/lib/libnabu.store16.dylib:/redwood/lib/libnabu.compat16.dylib AppStore appstored amsaccountsd",
+    "/redwood/lib/libnabu.keychain16.dylib:/redwood/lib/libnabu.store16.dylib amsengagementd storekitd itunesstored",
+    "/redwood/lib/libnabu.compat16.dylib installd",
+    "/redwood/lib/libnabu.keychain16.dylib:/redwood/lib/libnabu.icloud16.dylib cdpd cloudd",
+    "/redwood/lib/libnabu.keychain16.dylib com.apple.sbd ProtectedCloudKeySyncing bird cloudphotod ckdiscretionaryd",
+    "/redwood/lib/libnabu.apns16.dylib apsd"
+  ],
+  "inject_conf_sha256": "97a3372d74ec6d62ae55942024f1d84be8dee445b1dbf120cd9be12dad875772",
+  "live_verification_receipts": [
+    "2026-12-10 hackios084: App Store sign-in (auth.itunes.apple.com/auth/v1/native/fast HTTP 200)",
+    "2026-12-10 hackios084: Settings iCloud sign-in via AAUIFollowUpExtension + one-shot macOS NAC relay (setup.icloud.com HTTP 200, AppleAccount Authenticated: YES)",
+    "2026-12-10 hackios084: App Store catalog browsing (amp-api-edge.apps.apple.com HTTP 200)",
+    "2026-12-10 hackios084: standalone APNs P12 minting & apsd/cdpd/cloudd/appstored/amsaccountsd live dylib load verification (0 crashes)"
+  ],
+  "auth_daemon": [
+    {
+      "name": "nabu_anisetted",
+      "target_apfs_path": "/sbin/nabu_anisetted",
+      "mode": "0755",
+      "bytes": 484528,
+      "sha256": "c6c0e30103ad129e1cb9f8d44ba4fd9c52c2d74ada62dca34b773dde2013a2b6",
+      "source_artifact": "artifacts/nabu-common-auth-mainline/nabu_anisetted"
+    },
+    {
+      "name": "nabu_anisetted_launch",
+      "target_apfs_path": "/sbin/nabu_anisetted_launch",
+      "mode": "0755",
+      "bytes": 70320,
+      "sha256": "22f2e340b0b4612d1fdffe9a19e4afa5582740bf0ee409ea6aa11ee2e3231513",
+      "source_artifact": "artifacts/nabu-common-auth-mainline/nabu_anisetted_launch"
+    },
+    {
+      "name": "org.nabu.anisetted.plist",
+      "target_apfs_path": "/LaunchDaemons/org.nabu.anisetted.plist",
+      "mode": "0644",
+      "bytes": 668,
+      "sha256": "1aee19e79237004846463c19fc05c9956e60db705ee6b2bb84adb097409034f5",
+      "source_artifact": "artifacts/nabu-common-auth-mainline/org.nabu.anisetted.plist"
+    }
+  ],
+  "upstream_references": [
+    {
+      "project": "nx789j-hakios-ios26",
+      "url": "https://github.com/GIT-LINCC/nx789j-hakios-ios26",
+      "commits": "9432f60..5f00cf1 (reviewed through 0ced619)",
+      "license": "MPL-2.0 / MIT (per-file)",
+      "scope": "Non-GPU Apple ID / iCloud (non-ADP Stage 1B/2), standalone APNs (Stage 3), one-shot macOS NAC relay, and Store capability compat (FairPlay DRM decryption excluded)"
+    }
+  ]
+}

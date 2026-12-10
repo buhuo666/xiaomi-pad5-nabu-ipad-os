@@ -1,6 +1,6 @@
 # Xiaomi Pad 5 · nabu · iPadOS port research
 
-[English](README.en.md) · [实现步骤](docs/IMPLEMENTATION.zh-CN.md) · [问题与解决](docs/DEVELOPMENT-NOTES.zh-CN.md) · [上游致谢](THIRD_PARTY.md) · [许可证](LICENSE)
+[English](README.en.md) · [公共主线与双 GPU 支线](docs/COMMON-MAINLINE-AND-GPU-BRANCHES.md) · [实现步骤](docs/IMPLEMENTATION.zh-CN.md) · [问题与解决](docs/DEVELOPMENT-NOTES.zh-CN.md) · [上游致谢](THIRD_PARTY.md) · [许可证](LICENSE)
 
 在小米平板 5（nabu / Snapdragon 860、SM8150 系列 / Adreno 640）上研究 XNU、iPadOS 用户态兼容和原生硬件驱动。**当前仓库用于技术交流，发布源码、补丁、测试方法和工程经验，不提供完整系统或可直接刷入的安装包。**
 
@@ -10,14 +10,17 @@
 
 ## 功能状态表
 
-截至 **2026-12-06**，以下功能已有开发样机实测或用户确认。✅ 表示在所列场景中功能正常；历史修复与 054 的复测范围分别注明。
+截至 **2026-12-10**，以下功能已有开发样机实测或用户确认。✅ 表示在所列场景中功能正常；仓库现采用 **公共主线（`main`，全部非 GPU 修复）+ 双 GPU 支线（`gpu/m2vk` 与 `gpu/hackios`，每次更新均基于最新公共主线构建）**，详见[公共主线与双 GPU 支线架构](docs/COMMON-MAINLINE-AND-GPU-BRANCHES.md)。Apple ID / iCloud / 独立 APNs / 商店能力兼容参考自开源项目 [GIT-LINCC/nx789j-hakios-ios26](https://github.com/GIT-LINCC/nx789j-hakios-ios26)（严格排除 FairPlay DRM 密钥提取与二进制解密）。
 
 | 功能 | 状态 | 已确认的可用范围 |
 |---|---|---|
-| 系统启动 | ✅ 正常 | iPadOS 16.5 / 20F66 可启动并进入桌面；054 已实机确认 |
-| 桌面与系统设置 | ✅ 正常 | 054 桌面显示、设置界面及日常交互获用户确认 |
-| 触摸操作 | ✅ 正常 | 054 桌面与已测试应用的触摸交互获用户确认 |
-| 原生 GPU / Metal 渲染 | ✅ 已验证场景正常 | 桌面合成器、设置、Safari / WebKit 和 B 站已验证原生路径；不代表任意 Metal 应用均兼容 |
+| 系统启动 | ✅ 正常 | iPadOS 16.5 / 20F66 可启动并进入桌面；054 与 `hackios084` 已实机确认 |
+| 桌面与系统设置 | ✅ 正常 | 桌面显示、设置界面及日常交互获用户确认 |
+| 触摸操作 | ✅ 正常 | 桌面与已测试应用的触摸交互获用户确认 |
+| 原生 GPU / Metal 渲染（双路线） | ✅ 已验证场景正常 | `gpu/hackios`（`hackios084`：80–90 FPS 基线 + 256 项进程内着色器 RAM 缓存）与 `gpu/m2vk`（Metal→Vulkan→Turnip + 内核大 BO 缓存策略）两条支线独立维护 |
+| Apple ID / 原生 iCloud 设置登录 | ✅ 实机通过 | `hackios084` 经 `AAUIFollowUpExtension` + 一次性 macOS `AAAbsintheSigner` NAC 中继完成 `setup.icloud.com` HTTP 200 登录，落盘后脱离虚拟机独立运行（参考 [nx789j-hakios-ios26](https://github.com/GIT-LINCC/nx789j-hakios-ios26)） |
+| App Store 登录与目录浏览 | ✅ 实机通过 | `auth.itunes.apple.com/auth/v1/native/fast` HTTP 200、`amp-api-edge.apps.apple.com` HTTP 200 正常浏览与下载落盘；**不含 FairPlay DRM 加密应用解密** |
+| 非 ADP iCloud 同步与独立 APNs | ✅ 守护进程实载就绪 | `libnabu.icloud16`、`libnabu.apns16`（macOS 15 隔离签发 `Apple iPhone Device CA` P12）、`libnabu.compat16` 均已在 `cdpd`/`cloudd`/`apsd`/`appstored` 实载无崩溃 |
 | Safari 浏览网页 | ✅ 正常 | 原测试网页可加载、滚动和显示动态内容；054 已完成三段原页采集 |
 | B 站播放 | ✅ 正常 | 054 首页、普通视频播放和全屏播放获用户确认；不等同于所有编码格式或硬件解码验收 |
 | Wi-Fi 2.4GHz 联网 | ✅ 已验证网络正常 | 053 的 2.4GHz 信道 6 对照通过系统解析、DNS、TCP 与 echo 检查 |
