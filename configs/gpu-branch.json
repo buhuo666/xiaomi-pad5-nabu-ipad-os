@@ -1,0 +1,16 @@
+{
+  "branch": "gpu/m2vk",
+  "gpu_route": "Metal -> Vulkan -> Turnip (Adreno 640)",
+  "based_on_common_mainline": "2026-12-10-auth-r10-icloud-apns-compat",
+  "common_mainline_config": "configs/nabu-common-mainline.json",
+  "kernel_backing_cache_policy": "patches/nabu-gpu/NabuGpuBackingCachePolicy.h",
+  "kernel_memory_overlay": "patches/nabu-gpu/NativeAdrenoMemory.cpp",
+  "upstream_references": [
+    "https://github.com/GIT-LINCC/nx789j-hakios-ios26",
+    "https://github.com/RigoLigoRLC/unixnu-adreno6xx",
+    "https://github.com/RigoLigoRLC/unixnu-adrenometal",
+    "https://github.com/steelbrain/metal2vulkan",
+    "https://gitlab.freedesktop.org/mesa/mesa"
+  ],
+  "fairplay_drm_decryption_included": false
+}
