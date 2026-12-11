@@ -68,12 +68,16 @@ jobs:
           PY
       - name: Publish failure log to ci-logs branch
         if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set +e
           mkdir -p ci-logs
-          cp build-full.log ci-logs/build-full.log 2>/dev/null || true
-          tail -200 build-full.log > ci-logs/tail.txt 2>/dev/null || true
+          cp build-full.log ci-logs/build-full.log 2>/dev/null
+          tail -400 build-full.log > ci-logs/tail.txt 2>/dev/null
           git config user.email "ci@local"
           git config user.name "ci"
           git add -f ci-logs
-          git commit -m "ci failure log ${GITHUB_RUN_ID}" || true
-          git push --force origin HEAD:ci-logs-fairplay || true
+          git commit -m "ci failure log ${GITHUB_RUN_ID}"
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin HEAD:ci-logs-fairplay
