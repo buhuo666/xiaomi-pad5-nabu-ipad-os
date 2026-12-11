@@ -13,15 +13,20 @@ on:
 jobs:
   kernel:
     name: build xnu-8796 with the in-kernel FairPlay pager
-    runs-on: macos-15
-    timeout-minutes: 90
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
-      HOMEBREW_NO_AUTO_UPDATE: '1'
+    runs-on: macos-15-intel
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Select Xcode
+        run: |
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            echo "DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer" >> "$GITHUB_ENV"
+          else
+            echo "DEVELOPER_DIR=$(xcode-select -p)" >> "$GITHUB_ENV"
+          fi
+          xcodebuild -version
       - name: Apply patches and compile the kernel
         run: bash tools/build_8796_reference.sh
       - name: Show the FairPlay patch in the applied log
@@ -42,14 +47,20 @@ jobs:
 
   fpdec:
     name: build nabu_fpdec (Wave 43, kernel + offline backend)
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 20
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Select Xcode
+        run: |
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            echo "DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer" >> "$GITHUB_ENV"
+          else
+            echo "DEVELOPER_DIR=$(xcode-select -p)" >> "$GITHUB_ENV"
+          fi
+          xcodebuild -version
       - name: Compile
         run: |
           mkdir -p artifacts/nabu-fpdec
@@ -64,6 +75,3 @@ jobs:
           name: nabu-fpdec
           path: artifacts/nabu-fpdec/nabu_fpdec
           retention-days: 14
-
-# retrigger: 2026-12-12T01:22Z
-
