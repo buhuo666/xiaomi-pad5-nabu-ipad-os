@@ -28,7 +28,7 @@ jobs:
           fi
           xcodebuild -version
       - name: Apply patches and compile the kernel
-        run: bash tools/build_8796_reference.sh
+        run: bash tools/build_8796_reference.sh 2>&1 | tee build-full.log
       - name: Show the FairPlay patch in the applied log
         if: always()
         run: |
@@ -50,7 +50,7 @@ jobs:
           python3 - <<'PY'
           import os, urllib.parse
           parts = []
-          for p in ('log/ci/apply.log', 'log/ci/kernel-build.log', 'log/ci/setup.log',
+          for p in ('build-full.log', 'log/ci/apply.log', 'log/ci/kernel-build.log', 'log/ci/setup.log',
                     'log/ci/iig-probe.json', 'log/ci/source-checkouts.json'):
               if os.path.exists(p):
                   parts.append('===== ' + p + ' =====')
