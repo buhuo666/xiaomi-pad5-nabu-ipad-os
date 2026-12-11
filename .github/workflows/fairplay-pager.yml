@@ -4,9 +4,11 @@ on:
   push:
     branches: [fairplay-pager]
     paths:
-      - 'patches/8796/nabu-fairplay-pager.patch'
+      - 'patches/**'
+      - 'configs/**'
+      - 'userland/**'
+      - 'tools/**'
       - 'src/hakios-8796/**'
-      - 'tools/build_8796_reference.sh'
       - '.github/workflows/fairplay-pager.yml'
   workflow_dispatch:
 
