@@ -10,6 +10,9 @@ on:
       - '.github/workflows/fairplay-pager.yml'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   kernel:
     name: build xnu-8796 with the in-kernel FairPlay pager
@@ -63,6 +66,17 @@ jobs:
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
               f.write('```\n' + msg + '\n```\n')
           PY
+      - name: Publish failure log to ci-logs branch
+        if: failure()
+        run: |
+          mkdir -p ci-logs
+          cp build-full.log ci-logs/build-full.log 2>/dev/null || true
+          tail -200 build-full.log > ci-logs/tail.txt 2>/dev/null || true
+          git config user.email "ci@local"
+          git config user.name "ci"
+          git add -f ci-logs
+          git commit -m "ci failure log ${GITHUB_RUN_ID}" || true
+          git push --force origin HEAD:ci-logs-fairplay || true
 
   fpdec:
     name: build nabu_fpdec (Wave 43, kernel + offline backend)
