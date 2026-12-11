@@ -44,6 +44,23 @@ jobs:
             log/ci/
           if-no-files-found: warn
           retention-days: 14
+      - name: Publish failure log tail
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import os, urllib.parse
+          parts = []
+          for p in ('log/ci/apply.log', 'log/ci/kernel-build.log', 'log/ci/setup.log',
+                    'log/ci/iig-probe.json', 'log/ci/source-checkouts.json'):
+              if os.path.exists(p):
+                  parts.append('===== ' + p + ' =====')
+                  with open(p, errors='replace') as f:
+                      parts.extend(f.read().splitlines()[-50:])
+          msg = '\n'.join(parts) or 'no logs'
+          print('::error title=build-log::' + urllib.parse.quote(msg))
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write('```\n' + msg + '\n```\n')
+          PY
 
   fpdec:
     name: build nabu_fpdec (Wave 43, kernel + offline backend)
