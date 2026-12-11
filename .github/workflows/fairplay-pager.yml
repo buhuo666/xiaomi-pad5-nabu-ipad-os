@@ -64,3 +64,6 @@ jobs:
           name: nabu-fpdec
           path: artifacts/nabu-fpdec/nabu_fpdec
           retention-days: 14
+
+# retrigger: 2026-12-12T01:22Z
+
