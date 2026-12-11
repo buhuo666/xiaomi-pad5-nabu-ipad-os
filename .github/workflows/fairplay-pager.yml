@@ -16,7 +16,7 @@ permissions:
 jobs:
   kernel:
     name: build xnu-8796 with the in-kernel FairPlay pager
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -55,12 +55,12 @@ jobs:
           python3 - <<'PY'
           import os, urllib.parse
           parts = []
-          for p in ('build-full.log', 'log/ci/apply.log', 'log/ci/kernel-build.log', 'log/ci/setup.log',
-                    'log/ci/iig-probe.json', 'log/ci/source-checkouts.json'):
+          for p in ('build-full.log', 'log/ci/apply.log', 'log/ci/kernel-build.log',
+                    'log/ci/setup.log', 'log/ci/iig-probe.json'):
               if os.path.exists(p):
                   parts.append('===== ' + p + ' =====')
                   with open(p, errors='replace') as f:
-                      parts.extend(f.read().splitlines()[-50:])
+                      parts.extend(f.read().splitlines()[-60:])
           msg = '\n'.join(parts) or 'no logs'
           print('::error title=build-log::' + urllib.parse.quote(msg))
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
@@ -77,34 +77,3 @@ jobs:
           git add -f ci-logs
           git commit -m "ci failure log ${GITHUB_RUN_ID}" || true
           git push --force origin HEAD:ci-logs-fairplay || true
-
-  fpdec:
-    name: build nabu_fpdec (Wave 43, kernel + offline backend)
-    runs-on: macos-15
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Select Xcode
-        run: |
-          if [ -d /Applications/Xcode_16.4.app ]; then
-            echo "DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer" >> "$GITHUB_ENV"
-          else
-            echo "DEVELOPER_DIR=$(xcode-select -p)" >> "$GITHUB_ENV"
-          fi
-          xcodebuild -version
-      - name: Compile
-        run: |
-          mkdir -p artifacts/nabu-fpdec
-          xcrun --sdk iphoneos clang -target arm64-apple-ios16.5 -Os -std=c11 \
-            -Wall -Wextra -Werror \
-            -c userland/fpdec/redwood_fpdec.c -o artifacts/nabu-fpdec/nabu_fpdec.o
-          xcrun --sdk iphoneos clang -target arm64-apple-ios16.5 \
-            artifacts/nabu-fpdec/nabu_fpdec.o -o artifacts/nabu-fpdec/nabu_fpdec
-          file artifacts/nabu-fpdec/nabu_fpdec
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nabu-fpdec
-          path: artifacts/nabu-fpdec/nabu_fpdec
-          retention-days: 14
