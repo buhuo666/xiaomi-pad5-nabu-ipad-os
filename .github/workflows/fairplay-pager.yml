@@ -30,7 +30,7 @@ jobs:
       - name: Apply patches and compile the kernel
         run: |
           set -o pipefail
-          bash tools/build_8796_reference.sh 2>&1 | tee build-full.log
+          bash -x tools/build_8796_reference.sh 2>&1 | tee build-full.log
       - name: Show the FairPlay patch in the applied log
         if: always()
         run: |
