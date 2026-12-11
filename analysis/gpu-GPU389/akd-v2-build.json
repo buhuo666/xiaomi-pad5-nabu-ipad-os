@@ -1,0 +1,15 @@
+{
+  "name": "libnabu.anisette16.dylib",
+  "revision": 3,
+  "path": "D:\\NabuBuild\\GPU389-akd2\\libnabu.anisette16.dylib",
+  "bytes": 74368,
+  "sha256": "db046591b916ac5b676058b860dd6391a61b673c8a560aaf6f8c9f5cf7b661c6",
+  "signature": [
+    {
+      "flags": 2,
+      "code_slots_verified": 18,
+      "hash_type": 2
+    }
+  ],
+  "expected_hooks": 26
+}
