@@ -18,7 +18,7 @@ permissions:
 jobs:
   kernel:
     name: build xnu-8796 with the in-kernel FairPlay pager
-    runs-on: macos-15
+    runs-on: macos-14
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
