@@ -28,7 +28,9 @@ jobs:
           fi
           xcodebuild -version
       - name: Apply patches and compile the kernel
-        run: bash tools/build_8796_reference.sh 2>&1 | tee build-full.log
+        run: |
+          set -o pipefail
+          bash tools/build_8796_reference.sh 2>&1 | tee build-full.log
       - name: Show the FairPlay patch in the applied log
         if: always()
         run: |
