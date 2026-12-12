@@ -32,7 +32,12 @@ jobs:
       - name: Compile 8796 reference kernel
         run: |
           set -o pipefail
-          bash tools/build_8796_reference.sh 2>&1 | tee log/ci/build-8796-full.log
+          if ! bash tools/build_8796_reference.sh 2>&1 | tee log/ci/build-8796-full.log; then
+            tail -n 40 log/ci/build-8796-full.log | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          fi
       - name: Verify NABUDYN2 and APFS_UUID_ANY storage ABI markers
         run: |
           python3 - <<'PY'
