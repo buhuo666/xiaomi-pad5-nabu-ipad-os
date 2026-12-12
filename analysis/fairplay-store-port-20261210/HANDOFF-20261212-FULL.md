@@ -256,12 +256,12 @@ $D/nabu_fpdec --inspect "$A/<EXE>" --json
 
 | 项 | 值 |
 | --- | --- |
-| credential | `device/credential_alt.bin`，16 B，sha256 `<credential-sha-prefix>216a7d89be1d38bd3d898d08bc050726afc927619983ca20562fd114` |
+| credential | `device/credential_alt.bin`，16 B，sha256 `<credential-sha256>` |
 | credential 内容 | `<credential-bytes>` |
 | 设备存储名 | `/private/var/nabu_auth/fairplay16/<alt-selector>_00000008.cred` |
 | SIDB | `device/sidb_1232.bin`，2606 B，root=8 records=7 |
 | keybag | `device/k1232_kb.bin`，2648 B（购买 Gugong 后） |
-| divbag | `device/k1232_div.bin`，200356 B，sha256 `96f72dd5…` |
+| divbag | `device/k1232_div.bin`，200356 B，sha256 `<divbag-sha256>` |
 | 解密 App | `Gugong.app`（观妙中国，`com.google.SinoStella`） |
 | 验证 | `cryptid 1→0`、`pages_decrypted=1`、用户确认可启动 |
 

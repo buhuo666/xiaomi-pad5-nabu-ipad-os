@@ -12,6 +12,28 @@
 
 项目进展见 [STATUS](docs/STATUS.md)，开工命令和 CI 说明见 [BOOTSTRAP](docs/BOOTSTRAP.md)。
 
+## FairPlay / App Store 与 arm64e 凭据迁移（2026-12）
+
+- 内核：`patches/8796/nabu-fairplay-pager.patch` 已在 `xnu-8796.121.2` 上编译通过，提供
+  `/dev/hakios_fp` 与 `text_crypter_create` hook；CI workflow 为
+  [`.github/workflows/fairplay-pager.yml`](.github/workflows/fairplay-pager.yml)，产物
+  `mach.development.bcm2837`（17,278,272 B，SHA-256 `a7d9a25e…`）。
+- 用户态：`userland/fpdec/redwood_fpdec.c`（Wave 43），支持内核注册与离线回退。
+- 凭据链：设备 e2e 生成 kbsync → VM Music 4-HWBP 替换 → 服务器返回 divbag/keybag →
+  **同一 e2e 会话内**导入 → typed SIDB → probe → 16 B `credential.bin` →
+  `nabu_fpdec --bundle` 使 `cryptid 1→0`。
+- **arm64e → arm64 迁移**：参考设备是 arm64e（带 PAC），nabu 是 arm64（无 PAC）。
+  迁移的是**数据**（SIDB、`credential.bin`、divbag、keybag）而不是代码；selector 为
+  `<DSID 低 32 位>:000000NN`，本次命中的是 key index **8**
+  （SIDB root=8、records=7、2606 B），probe 必须枚举 1–8；导入若离开 kbsync 抓包会话会报
+  `-42052`。详见
+  [arm64e 凭据迁移说明](analysis/fairplay-store-port-20261210/ARM64E-CREDENTIAL-TO-ARM64.md)。
+- 构建记录与 CI 失败点修复见
+  [KERNEL-BUILD-20261212](analysis/fairplay-store-port-20261210/KERNEL-BUILD-20261212.md)，
+  凭据链实测结果见
+  [RESULTS-20261212](analysis/fairplay-store-port-20261210/RESULTS-20261212-credential.md)。
+- 说明：上述内核产物是 host compilation reference，**不是启动包**；启动包由独立流程组装。
+
 ## 目录用途
 
 ```text

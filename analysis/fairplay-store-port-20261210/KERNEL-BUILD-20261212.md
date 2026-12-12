@@ -114,7 +114,23 @@ xcrun --sdk iphoneos clang -target arm64-apple-ios16.5 nabu_fpdec.o -o nabu_fpde
    ```
    注意：该脚本会执行项目内全部 host 校验；若只想验证 FairPlay，可按第 4 节第 6、7 条临时放宽。
 
-## 7. 后续（不在本文件范围）
+## 7. arm64e 凭据迁移到 arm64（重点）
+
+参考设备是 **arm64e**（带 PAC），nabu 是 **arm64**（无 PAC）。迁移的不是代码，而是数据：
+
+- `SC Info/`（typed SIDB）、`credential.bin`（16 B，`modelKey ^ 0x30`）、
+  `server_div.bin`、`server_key.bin`、`kb_tx2.bin` 都按字节原样复用；
+- 真正需要 arm64 版本的是 `fairplayd`、`CoreFP.framework`、probe 与 `nabu_fpdec`；
+- selector 语义不变：`<DSID 低 32 位>:000000NN`；本次命中的 key index 是 **8**，
+  SIDB `root=8 records=7`、2606 B；probe 必须枚举 1–8（原版只枚举 1/2 会 0 命中）；
+- 导入必须与 kbsync 抓包处于**同一 e2e 会话**，否则出现 `-42052`；
+- 凭据写入 `/private/var/nabu_auth/fairplay16/<selector>_00000008.cred`（0600），
+  注意不是 `fp16/fairplay16`。
+
+完整步骤、失败码与验收标准见
+[ARM64E-CREDENTIAL-TO-ARM64.md](ARM64E-CREDENTIAL-TO-ARM64.md)。
+
+## 8. 后续（不在本文件范围）
 
 - 把该内核接入启动包（需要完整 prelink/overlay 流程，或由启动包流程重新组装）；
 - 在设备上加载 `nabu_fpdec --kernel-register`，确认 `/dev/hakios_fp` 注册、`hw.nabu_fp_stats`

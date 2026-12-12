@@ -30,10 +30,10 @@
 
 | 文件 | 位置 | 说明 |
 | --- | --- | --- |
-| credential.bin | `analysis/fairplay-store-port-20261210/device/credential_alt.bin` | 16 B，sha256 `<credential-sha-prefix>216a7d89be1d38bd3d898d08bc050726afc927619983ca20562fd114` |
+| credential.bin | `analysis/fairplay-store-port-20261210/device/credential_alt.bin` | 16 B，sha256 `<credential-sha256>`；arm64e→arm64 迁移细节见 [ARM64E-CREDENTIAL-TO-ARM64.md](ARM64E-CREDENTIAL-TO-ARM64.md) |
 | typed SIDB | `device/sidb_1232.bin` | 2606 B，root=8 records=7 |
 | keybag | `device/k1232_kb.bin` | 2648 B（购买 Gugong 后抓取） |
-| divbag | `device/k1232_div.bin` | 200356 B，sha256 `96f72dd5…` |
+| divbag | `device/k1232_div.bin` | 200356 B，sha256 `<divbag-sha256>` |
 | 设备凭据 | `/private/var/nabu_auth/fairplay16/<alt-selector>_00000008.cred` | 0600 |
 | 已解密 App | `/var/containers/Bundle/Application/21C2895A-.../Gugong.app` | cryptid=0，可启动 |
 
