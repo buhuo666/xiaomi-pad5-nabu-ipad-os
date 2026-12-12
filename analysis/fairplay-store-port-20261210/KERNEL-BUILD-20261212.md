@@ -136,3 +136,29 @@ xcrun --sdk iphoneos clang -target arm64-apple-ios16.5 nabu_fpdec.o -o nabu_fpde
 - 在设备上加载 `nabu_fpdec --kernel-register`，确认 `/dev/hakios_fp` 注册、`hw.nabu_fp_stats`
   计数与 `cryptid=1` 页面解密；
 - 凭据导入流程（`credential.bin`）与 App Store 解密验收。
+
+## 9. 干净基线重建（最终产物，2026-12-12）
+
+另一个 agent 在 `fix/nabudyn2-kernel` 上修复了此前需要绕过的错误（`check_nabu_gpu_opp.py`
+参考表、`check_nabu_gpu_irq.py` 未用 helper、`prepare_nabu_display_sync.py` 的 backlight 锚点、
+`iig_8796.py` 可执行位、storage 配置与 `nabu-storage-layout.json` 的 IPSW370 契约）。
+在这些修复之上重新接入 FairPlay：
+
+- 基线：`fix/nabudyn2-kernel` / `e614dba`（IPSW370 `nabu-20F66-dynamic-v2` 存储契约）
+- 分支：`fairplay-nabudyn2` / `53644cf`
+- workflow：`.github/workflows/fairplay-nabudyn2.yml`
+- run：`48945841896`（success，**没有任何 `|| true`，也没有跳过 `nabu-display-power.patch`**）
+- 产物：
+
+| 文件 | 大小 | SHA-256 |
+| --- | --- | --- |
+| `mach.development.bcm2837` | 17,278,368 B | `330b78827e9b5ccbc45eecbb30f76f4bc30bfc18a07106602c3f73423335030c` |
+| `mach.development.bcm2837.unstripped` | 23,116,400 B | `9ee136f531668673b7204bd8c45167afb94ee1d3a8a8a2efcb5fbbeec080cc6c` |
+
+- `project_patches` 含 `patches/8796/nabu-fairplay-pager.patch`；
+- 内核字符串：`/dev/hakios_fp`=3、`nabu_fp_stats`=4、`hakios_fairplay_init`=1、`com.apple.unfree`=1；
+- `build_exit_code: 0`。
+
+这一版取代第 5 节的 run 21（`a7d9a25e…`，当时为绕过与本任务无关的失败做了 CI 放宽）。
+它同时含 NABUDYN2 存储修复与 FairPlay pager，可直接作为启动包的内核输入；仍未预链接为
+`kernel.macho`，启动包由独立流程组装。
