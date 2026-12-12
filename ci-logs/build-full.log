@@ -1,0 +1,2060 @@
++ set -euo pipefail
++++ dirname tools/build_8796_reference.sh
+++ cd tools/..
+++ pwd
++ PROJECT_ROOT=/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os
++ cd /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os
++ mkdir -p log/ci artifacts/8796-reference build/downloads
++ python3 tools/fetch_sources.py --only hakios-8796-reference xnu-8796 DarwinBoot ShengUfs nabu XnuPrelink --report log/ci/source-checkouts.json
+{"name": "DarwinBoot", "commit": "d099354d0eab34df5088ca1ba89c9c88bc3260bb", "path": "src/DarwinBoot", "status": "verified", "head": "d099354d0eab34df5088ca1ba89c9c88bc3260bb", "tree": "d20286d007a2924535e19d31d4a82f7a62788325", "tracked_files": 18, "working_tree_clean": true, "submodules_initialized": null}
+{"name": "ShengUfs", "commit": "af785c1777161a62931425c2faaa536ce0bebd5b", "path": "src/ShengUfs", "status": "verified", "head": "af785c1777161a62931425c2faaa536ce0bebd5b", "tree": "1958031a46bfcee8abdd4967cdddd7301ad8e996", "tracked_files": 30, "working_tree_clean": true, "submodules_initialized": null}
+{"name": "nabu", "commit": "54b4f98457f8e9e232cc0a077c20d08d0b2f0ac9", "path": "src/nabu", "status": "verified", "head": "54b4f98457f8e9e232cc0a077c20d08d0b2f0ac9", "tree": "4111af4fed998abf0359184997d8eb7cde0187df", "tracked_files": 308, "working_tree_clean": true, "submodules_initialized": null}
+{"name": "XnuPrelink", "commit": "2b6ffb50117eee820b98aca9bd51b5c7dfb2970e", "path": "src/XnuPrelink", "status": "verified", "head": "2b6ffb50117eee820b98aca9bd51b5c7dfb2970e", "tree": "9c542f7ffdf90daeb131cc7fe4bd5a66edacadf6", "tracked_files": 10, "working_tree_clean": true, "submodules_initialized": null}
+{"name": "hakios-8796-reference", "commit": "96ffbc532e970f3540885755d457e401e04d4707", "path": "src/hakios-8796", "status": "verified", "head": "96ffbc532e970f3540885755d457e401e04d4707", "tree": "27612c8551ba9dd7d8ecf73905b9ec9c765816d9", "tracked_files": 631, "working_tree_clean": true, "submodules_initialized": null}
+{"name": "xnu-8796", "commit": "c54f35ca767986246321eb901baf8f5ff7923f6a", "path": "src/xnu-8796", "status": "verified", "head": "c54f35ca767986246321eb901baf8f5ff7923f6a", "tree": "5ddd2a3ca101a2c644216c024fe4721b75808fad", "tracked_files": 4995, "working_tree_clean": true, "submodules_initialized": null}
++ python3 tools/build_nabu_input_bridge.py --output artifacts/nabu-input-bridge
+{
+  "schema_version": 1,
+  "source": "userland/nabu/src/input_bridge.c",
+  "source_sha256": "2e9de2db9481aff3d460c47d02ba66f53acd71bc7bcc390ccbbc4d805c0bc76a",
+  "source_sha256_lf": "2e9de2db9481aff3d460c47d02ba66f53acd71bc7bcc390ccbbc4d805c0bc76a",
+  "input_header": "src/hakios-8796/xnu/files/bsd/sys/hakios.input.h",
+  "input_header_sha256_lf": "28b3f02204632beafdab6a94d8fae1d5a065000d004391b5a6d792eb653a836c",
+  "hall_header": "patches/nabu-input/NabuHall.h",
+  "hall_header_sha256_lf": "3a82ed2a19a16404f0e6a566432079084f4896cecccfc391dbb19366f027a0bc",
+  "binary": {
+    "name": "libnabu.input.dylib",
+    "bytes": 89184,
+    "sha256": "5cd7e56343ae4a5a4ec8f6a13d5d6fcbf6a58b85411e09fad7e9147cbd469ac2",
+    "architecture": "arm64",
+    "filetype": "MH_DYLIB"
+  },
+  "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: arm64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+  "xcode": "Xcode 16.4\nBuild version 16F6",
+  "sdk": {
+    "name": "iphoneos",
+    "path": "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk",
+    "version": "18.5"
+  },
+  "command": [
+    "/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+    "-target",
+    "arm64-apple-ios16.5",
+    "-isysroot",
+    "/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk",
+    "-std=c11",
+    "-dynamiclib",
+    "-Os",
+    "-fvisibility=hidden",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wl,-install_name,/redwood/lib/libnabu.input.dylib",
+    "-Wl,-fatal_warnings",
+    "-I/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/src/hakios-8796/xnu/files/bsd/sys",
+    "-I/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/nabu-input",
+    "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/userland/nabu/src/input_bridge.c",
+    "-framework",
+    "CoreFoundation",
+    "-framework",
+    "IOKit",
+    "-lobjc",
+    "-o",
+    "artifacts/nabu-input-bridge/libnabu.input.dylib"
+  ],
+  "compiler_output": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "otool_libraries": {
+    "returncode": 0,
+    "stdout": "artifacts/nabu-input-bridge/libnabu.input.dylib:\n\t/redwood/lib/libnabu.input.dylib (compatibility version 0.0.0, current version 0.0.0)\n\t/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation (compatibility version 150.0.0, current version 3502.0.0)\n\t/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit (compatibility version 1.0.0, current version 275.0.0)\n\t/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)\n",
+    "stderr": ""
+  },
+  "otool_load_commands": {
+    "returncode": 0,
+    "stdout": "artifacts/nabu-input-bridge/libnabu.input.dylib:\nLoad command 0\n      cmd LC_SEGMENT_64\n  cmdsize 552\n  segname __TEXT\n   vmaddr 0x0000000000000000\n   vmsize 0x0000000000008000\n  fileoff 0\n filesize 32768\n  maxprot 0x00000005\n initprot 0x00000005\n   nsects 6\n    flags 0x0\nSection\n  sectname __text\n   segname __TEXT\n      addr 0x0000000000004000\n      size 0x000000000000102c\n    offset 16384\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x80000400\n reserved1 0\n reserved2 0\nSection\n  sectname __stubs\n   segname __TEXT\n      addr 0x000000000000502c\n      size 0x0000000000000270\n    offset 20524\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x80000408\n reserved1 0 (index into indirect symbol table)\n reserved2 12 (size of stubs)\nSection\n  sectname __init_offsets\n   segname __TEXT\n      addr 0x000000000000529c\n      size 0x0000000000000004\n    offset 21148\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x00000016\n reserved1 0\n reserved2 0\nSection\n  sectname __const\n   segname __TEXT\n      addr 0x00000000000052a0\n      size 0x0000000000000040\n    offset 21152\n     align 2^4 (16)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __cstring\n   segname __TEXT\n      addr 0x00000000000052e0\n      size 0x0000000000000508\n    offset 21216\n     align 2^0 (1)\n    reloff 0\n    nreloc 0\n     flags 0x00000002\n reserved1 0\n reserved2 0\nSection\n  sectname __unwind_info\n   segname __TEXT\n      addr 0x00000000000057e8\n      size 0x0000000000000098\n    offset 22504\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nLoad command 1\n      cmd LC_SEGMENT_64\n  cmdsize 312\n  segname __DATA_CONST\n   vmaddr 0x0000000000008000\n   vmsize 0x0000000000004000\n  fileoff 32768\n filesize 16384\n  maxprot 0x00000003\n initprot 0x00000003\n   nsects 3\n    flags 0x10\nSection\n  sectname __got\n   segname __DATA_CONST\n      addr 0x0000000000008000\n      size 0x00000000000001d0\n    offset 32768\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000006\n reserved1 52 (index into indirect symbol table)\n reserved2 0\nSection\n  sectname __const\n   segname __DATA_CONST\n      addr 0x00000000000081d0\n      size 0x0000000000000038\n    offset 33232\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __cfstring\n   segname __DATA_CONST\n      addr 0x0000000000008208\n      size 0x0000000000000260\n    offset 33288\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nLoad command 2\n      cmd LC_SEGMENT_64\n  cmdsize 232\n  segname __DATA\n   vmaddr 0x000000000000c000\n   vmsize 0x0000000000004000\n  fileoff 49152\n filesize 16384\n  maxprot 0x00000003\n initprot 0x00000003\n   nsects 2\n    flags 0x0\nSection\n  sectname __data\n   segname __DATA\n      addr 0x000000000000c000\n      size 0x0000000000000004\n    offset 49152\n     align 2^2 (4)\n    reloff 0\n    nreloc 0\n     flags 0x00000000\n reserved1 0\n reserved2 0\nSection\n  sectname __bss\n   segname __DATA\n      addr 0x000000000000c008\n      size 0x0000000000000100\n    offset 0\n     align 2^3 (8)\n    reloff 0\n    nreloc 0\n     flags 0x00000001\n reserved1 0\n reserved2 0\nLoad command 3\n      cmd LC_SEGMENT_64\n  cmdsize 72\n  segname __LINKEDIT\n   vmaddr 0x0000000000010000\n   vmsize 0x0000000000008000\n  fileoff 65536\n filesize 23648\n  maxprot 0x00000001\n initprot 0x00000001\n   nsects 0\n    flags 0x0\nLoad command 4\n          cmd LC_ID_DYLIB\n      cmdsize 64\n         name /redwood/lib/libnabu.input.dylib (offset 24)\n   time stamp 1 Thu Jan  1 00:00:01 1970\n      current version 0.0.0\ncompatibility version 0.0.0\nLoad command 5\n      cmd LC_DYLD_CHAINED_FIXUPS\n  cmdsize 16\n  dataoff 65536\n datasize 1520\nLoad command 6\n      cmd LC_DYLD_EXPORTS_TRIE\n  cmdsize 16\n  dataoff 67056\n datasize 8\nLoad command 7\n     cmd LC_SYMTAB\n cmdsize 24\n  symoff 67096\n   nsyms 81\n  stroff 68832\n strsize 1552\nLoad command 8\n            cmd LC_DYSYMTAB\n        cmdsize 80\n      ilocalsym 0\n      nlocalsym 22\n     iextdefsym 22\n     nextdefsym 0\n      iundefsym 22\n      nundefsym 59\n         tocoff 0\n           ntoc 0\n      modtaboff 0\n        nmodtab 0\n   extrefsymoff 0\n    nextrefsyms 0\n indirectsymoff 68392\n  nindirectsyms 110\n      extreloff 0\n        nextrel 0\n      locreloff 0\n        nlocrel 0\nLoad command 9\n     cmd LC_UUID\n cmdsize 24\n    uuid A3B156FF-4128-36B0-9F6B-2C511D3BDBD5\nLoad command 10\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform 2\n    minos 16.5\n      sdk 18.5\n   ntools 1\n     tool 3\n  version 1167.5\nLoad command 11\n      cmd LC_SOURCE_VERSION\n  cmdsize 16\n  version 0.0\nLoad command 12\n          cmd LC_ENCRYPTION_INFO_64\n      cmdsize 24\n     cryptoff 16384\n    cryptsize 16384\n      cryptid 0\n          pad 0\nLoad command 13\n          cmd LC_LOAD_DYLIB\n      cmdsize 96\n         name /System/Library/Frameworks/CoreFoundation.framework/CoreFoundation (offset 24)\n   time stamp 2 Thu Jan  1 00:00:02 1970\n      current version 3502.0.0\ncompatibility version 150.0.0\nLoad command 14\n          cmd LC_LOAD_DYLIB\n      cmdsize 88\n         name /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit (offset 24)\n   time stamp 2 Thu Jan  1 00:00:02 1970\n      current version 275.0.0\ncompatibility version 1.0.0\nLoad command 15\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libobjc.A.dylib (offset 24)\n   time stamp 2 Thu Jan  1 00:00:02 1970\n      current version 228.0.0\ncompatibility version 1.0.0\nLoad command 16\n          cmd LC_LOAD_DYLIB\n      cmdsize 56\n         name /usr/lib/libSystem.B.dylib (offset 24)\n   time stamp 2 Thu Jan  1 00:00:02 1970\n      current version 1351.0.0\ncompatibility version 1.0.0\nLoad command 17\n      cmd LC_FUNCTION_STARTS\n  cmdsize 16\n  dataoff 67064\n datasize 32\nLoad command 18\n      cmd LC_DATA_IN_CODE\n  cmdsize 16\n  dataoff 67096\n datasize 0\nLoad command 19\n      cmd LC_CODE_SIGNATURE\n  cmdsize 16\n  dataoff 70384\n datasize 18800\n",
+    "stderr": ""
+  },
+  "undefined_symbols": {
+    "returncode": 0,
+    "stdout": "_CFArrayCreate\n_CFBooleanGetTypeID\n_CFBooleanGetValue\n_CFDictionaryCreateMutable\n_CFDictionaryGetValue\n_CFDictionarySetValue\n_CFEqual\n_CFGetTypeID\n_CFNumberCreate\n_CFNumberGetTypeID\n_CFNumberGetValue\n_CFRelease\n_CFRetain\n_CFStringCreateWithCString\n_IOHIDEventAppendEvent\n_IOHIDEventCreateDigitizerEvent\n_IOHIDEventCreateDigitizerFingerEvent\n_IOHIDEventCreateKeyboardEvent\n_IOHIDEventGetIntegerValue\n_IOHIDEventSetIntegerValue\n_IOHIDEventSystemClientCreateWithType\n_IOHIDEventSystemClientScheduleWithDispatchQueue\n_IOHIDVirtualServiceClientCreateWithCallbacks\n_IOHIDVirtualServiceClientDispatchEvent\n_IOHIDVirtualServiceClientRemove\n_IORegistryEntryCreateCFProperty\n_IORegistryEntryFromPath\n___CFConstantStringClassReference\n___error\n___stack_chk_fail\n___stack_chk_guard\n___stderrp\n_bzero\n_calloc\n_class_getClassMethod\n_class_getInstanceMethod\n_close\n_dispatch_queue_create\n_getprogname\n_kCFBooleanTrue\n_kCFTypeArrayCallBacks\n_kCFTypeDictionaryKeyCallBacks\n_kCFTypeDictionaryValueCallBacks\n_mach_absolute_time\n_method_setImplementation\n_objc_getClass\n_open\n_pthread_create\n_pthread_detach\n_pthread_setname_np\n_read\n_sel_registerName\n_sleep\n_strcmp\n_strerror\n_strtok_r\n_sysctlbyname\n_usleep\n_vfprintf\n",
+    "stderr": ""
+  },
+  "signature_verification": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "scope": "Source-built backboardd input bridge; native build does not establish device input success."
+}
++ python3 tools/build_nabu_userland.py --work build/nabu-userland --output artifacts/nabu-userland
+{
+  "source_commit": "96ffbc532e970f3540885755d457e401e04d4707",
+  "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+  "binaries": [
+    {
+      "name": "stage0",
+      "bytes": 34496,
+      "sha256": "d5f620e03a329b6caa6a62d253f36b7603a7420d495211661f572fb4dfe7b901",
+      "entry": "0x100001830",
+      "static_arm64_verified": true
+    },
+    {
+      "name": "init",
+      "bytes": 51880,
+      "sha256": "d94f0f33dac7a23e3f7c04543091125977bccf3cd10a221f810a8e7003ee36ee",
+      "entry": "0x1000047fc",
+      "static_arm64_verified": true
+    }
+  ],
+  "generated_sources": [
+    {
+      "name": "stage0.c",
+      "sha256": "7033602f0ff2513b99a441e8ae9f940d6549112b46cf0823ff79ab12d0f8c9cb"
+    },
+    {
+      "name": "init.c",
+      "sha256": "b46b1d58f9eab5dd19dd71b028a6f6f2ef686653014ab79937a585d59b5756a9"
+    },
+    {
+      "name": "NabuInitSupport.h",
+      "sha256": "2b3b0dcec1c33809914b5ced997f6168954a031bae89a1524e9bfdfd117662ff"
+    }
+  ],
+  "app_cryptex_container": null,
+  "scope": "Static source-built bootstrap only; no Apple payload included, no device execution or desktop claim"
+}
++ python3 tools/check_nabu_userland.py --output log/ci/nabu-userland-check
+{
+  "passed": true,
+  "tests": [
+    {
+      "name": "Bindings",
+      "passed": true,
+      "output": "bindfs /empty on /flash/System/Library/NanoLaunchDaemons: No such file or directory\nNABU INIT: launchd cache directory /System/Cryptexes/OS/System/Library/Caches/com.apple.dyld\nPASS: PID1 launchd receives the real cache directory; other execs keep the base environment\nPASS: previous short-circuit reproduced; fixed optional-directory binding, subsequent mounts, access/type/mount failures, errno preservation, bounded report"
+    },
+    {
+      "name": "FailureSink",
+      "passed": true,
+      "output": "PASS: PID1 restriction, length/copy/character validation, publication, first failure retained"
+    }
+  ],
+  "generated_sources": [
+    {
+      "name": "stage0.c",
+      "sha256_lf": "7033602f0ff2513b99a441e8ae9f940d6549112b46cf0823ff79ab12d0f8c9cb"
+    },
+    {
+      "name": "init.c",
+      "sha256_lf": "b46b1d58f9eab5dd19dd71b028a6f6f2ef686653014ab79937a585d59b5756a9"
+    },
+    {
+      "name": "NabuInitSupport.h",
+      "sha256_lf": "2b3b0dcec1c33809914b5ced997f6168954a031bae89a1524e9bfdfd117662ff"
+    }
+  ],
+  "kernel_sink_sha256_lf": "4f754f30ac50b72a042efe44edbd616d1307cfc4aa82d7362203eda7b89c5f02",
+  "scope": "Actual extracted scalar C with simulated filesystem/sysctl; no kernel or device execution claim"
+}
++ python3 tools/check_nabu_data_mount.py --output log/ci/nabu-data-mount
+{
+  "passed": true,
+  "output": "NABU DATA: APFS mount failed errno=5; launchd will not start\nNABU DATA: /private/var mounted from /dev/disk1s1; existing settings kept\nNABU DATA: boot record previous=0 current=1 fullfsync=ok\nNABU DATA: boot record previous=1 current=2 fullfsync=ok\nNABU DATA: fullfsync failed errno=5\nPASS: APFS volume lookup, asynchronous publication, native mount arguments, mount failure handling, transient-only cleanup and boot record across two starts\n",
+  "scope": "Actual generated PID1 code; mock mount and real host file persistence; Apple APFS/device acceptance pending"
+}
++ python3 tools/prepare_8796_loader.py --output build/darwinboot8796-capacity/tree
+{"source_commit": "d099354d0eab34df5088ca1ba89c9c88bc3260bb", "patch_sha256": "6460a4daea609f17845f0e1bd43212fd9e759c848b9a1c2e1363bfb5dbf91fdc", "nabu_patch_sha256": "870ef6b6413c3b2c4c86f3686d20ed40d06a9e15a4ea060c92cedd8f171b71a2", "trace_patch_sha256": "54f260741b479df9689bc6749d40ee5ea5ea6ac2b6332d4dde65754db4c57235", "kernel_report_patch_sha256": "b16c169ef98019d275040b0fb35c8f78eb9cf660eb52cfbb5f468d38bb064a6c", "large_kernel_patch_sha256": "134a4ceade37b5671989e1f4c0b83cd142dd7d22166a806c455580afacc76f56", "nabu_header_sha256": "d33e561b5999f966fa4d5a57f973c3d4579646e2a903fb469e364f25beda4e1c", "abi": "XNU 8796.121.2 arm64", "device_boot_validated": false, "window_policy": "256 MiB to 12 GiB, 2 MiB aligned; one allocated conventional-memory run"}
++ python3 tools/check_darwinboot_8796.py --tree build/darwinboot8796-capacity/tree --output log/ci/darwinboot8796
+{
+  "status": "passed",
+  "static_assertions": 50,
+  "window_cases": 18,
+  "command_line_cases": 10,
+  "wide_value_cases": 5,
+  "report": {
+    "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/log/ci/darwinboot8796/darwinboot-8796-contracts.json",
+    "bytes": 4407,
+    "sha256": "a2f3f2390d5283d51e50031f67cb4db4d3a665588ec650406e4606a4cce35b45"
+  }
+}
++ export JOBS=3
++ JOBS=3
++ export THEOS=/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/reference-theos
++ THEOS=/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/reference-theos
++ export XNU_SRC=/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree
++ XNU_SRC=/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree
+++ python3 -c 'import json; print(json.load(open("configs/build-inputs.json"))["theos_sdk_commit"])'
++ SDK_COMMIT=0222fd5413cf4b9af096f37b4621afa2688572f7
++ mkdir -p /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/reference-theos/sdks /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/reference-theos/sdks-git
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/reference-theos/sdks-git init -q
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/reference-theos/sdks-git remote add origin https://github.com/theos/sdks.git
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/reference-theos/sdks-git sparse-checkout init --cone
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/reference-theos/sdks-git sparse-checkout set iPhoneOS16.5.sdk
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/reference-theos/sdks-git fetch -q --depth 1 --filter=blob:none origin 0222fd5413cf4b9af096f37b4621afa2688572f7
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/reference-theos/sdks-git -c advice.detachedHead=false checkout -q --detach FETCH_HEAD
++ ln -s ../sdks-git/iPhoneOS16.5.sdk /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/reference-theos/sdks/iPhoneOS16.5.sdk
++ python3 -
+macOS SDK SHA256: 518e35eae6039b3f64e8025f4525c1c43786cc5cf39459d609852faf091e34be
++ tar -xJf build/downloads/MacOSX13.3.sdk.tar.xz -C src/hakios-8796/xnu-deps '--include=*MacOSX13.3.sdk/System/Library/Frameworks/Kernel.framework*'
++ python3 tools/probe_iig.py --output log/ci/iig-probe.json --selected-path log/ci/iig-path.txt --fallback src/hakios-8796/xnu-deps/host/bin/iig
+IIG mode: native-xcode; selected: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/iig
++ export PROJECT_ROOT
+++ cat log/ci/iig-path.txt
++ export NABU_NATIVE_IIG=/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/iig
++ NABU_NATIVE_IIG=/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/iig
+++ python3 -c 'import json; print(json.load(open("log/ci/iig-probe.json"))["mode"])'
++ '[' native-xcode = native-xcode ']'
++ export IIG=/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/tools/iig_8796.py
++ IIG=/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/tools/iig_8796.py
++ cd /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/src/hakios-8796
++ python3 tools/hakios-config.py defconfig defconfig
+hakios-config: .config made from defconfig
+hakios-config: 6 characters of boot-arguments; kernel.ver=2.1.13-hakios-darwin22.5-g96ffbc53
++ tee /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/log/ci/apply.log
++ bash xnu/apply.sh /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree
+hfs.sh: hfs-627.100.6:       66 +        4 files, 3 changed
+hakios-config: kernel: 25 of 25 drivers built in, from .config
+hakios-config: kernel: config/MASTER.hakios, bsd/dev/hakios.drivers.h written
+apply.sh: /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree: xnu-8796.121.2 + 82 changed and       72 new files + 49 drivers
++ python3 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/tools/prepare_wifi_base.py /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree
++ :
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/pmap-nonmonitor-queries.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/pmap-nonmonitor-queries.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/pmap-nonmonitor-queries.patch
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/bcm2837-apple-iommu-query-returns.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/bcm2837-apple-iommu-query-returns.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/bcm2837-apple-iommu-query-returns.patch
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/bcm2837-bootstrap-capacity.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/bcm2837-bootstrap-capacity.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/bcm2837-bootstrap-capacity.patch
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/generic-smp-diagnostics.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/generic-smp-diagnostics.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/generic-smp-diagnostics.patch
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/loader-return-diagnostics.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/loader-return-diagnostics.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/loader-return-diagnostics.patch
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-log-capture.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-log-capture.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-log-capture.patch
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-panic-early-log.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-panic-early-log.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-panic-early-log.patch
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-native-display.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-native-display.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-native-display.patch
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-display-power.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-display-power.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-display-power.patch
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-export-contract.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-export-contract.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-export-contract.patch
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/miniamfi-csops-xml.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/miniamfi-csops-xml.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/miniamfi-csops-xml.patch
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-wifi-control-state.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-wifi-control-state.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-wifi-control-state.patch
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-wifi-station-lifecycle.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-wifi-station-lifecycle.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-wifi-station-lifecycle.patch
++ for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply --check /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-fairplay-pager.patch
++ git -C /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree apply /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-fairplay-pager.patch
++ shasum -a 256 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-fairplay-pager.patch
++ cd /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os
++ python3 tools/prepare_nabu_container_path.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/container-path
+{"passed": true, "scope": "Sandbox request 4 container lookup only; AMFI, privileges and other Sandbox calls unchanged", "modes": {"baseline-release": {"known_bug_detected": true}, "baseline-asan-ubsan": {"known_bug_detected": true}, "candidate-release": {"passed": true, "cases": 51, "absent_path_fails": true, "valid_path_exact": true, "cleanup_balanced": true}, "candidate-asan-ubsan": {"passed": true, "cases": 51, "absent_path_fails": true, "valid_path_exact": true, "cleanup_balanced": true}}, "source_sha256": "2a7797fe913619d6bff2dff53e1d922fa9de6ac1e733fd432dfb9e14950c5ab5", "baseline_sha256": "bbd9176d658d20961b1515dd65e554946de28a8537131df79d7029927da83999"}
++ python3 tools/prepare_nabu_sandbox_outputs.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/sandbox-outputs
+{"passed": true, "modes": {"baseline-release": {"known_gap_detected": true}, "baseline-asan-ubsan": {"known_gap_detected": true}, "candidate-release": {"passed": true, "cases": 85, "token_nul_and_tail": true, "normal_check_allowed": true, "filter_query_fails_explicitly": true, "bulk_one_byte_per_item": true, "copy_faults_propagated": true, "references_balanced": true}, "candidate-asan-ubsan": {"passed": true, "cases": 85, "token_nul_and_tail": true, "normal_check_allowed": true, "filter_query_fails_explicitly": true, "bulk_one_byte_per_item": true, "copy_faults_propagated": true, "references_balanced": true}}, "source_sha256": "c9ef3207fdcb70692e85c3c1957084417835813bd0fc3312ff53eff0ef0dcc3d", "baseline_sha256": "2a7797fe913619d6bff2dff53e1d922fa9de6ac1e733fd432dfb9e14950c5ab5", "scope": "Request2 explicit filter-query failure and normal result output; request5 no-op sentinel; request21 byte results; SET377 retained"}
++ python3 tools/check_nabu_csops_xml.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-csops-xml
+{
+  "passed": true,
+  "source": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/bsd/kern/kern_proc.c",
+  "scope": "Actual XML switch case and csops_copy_token with mocked unchanged kernel dependencies",
+  "checks": [
+    "size probe/ERANGE",
+    "original bytes",
+    "absent blob zero header",
+    "short buffer",
+    "EBADEXEC retained",
+    "process flags",
+    "missing signature",
+    "copyout errors",
+    "borrowed XML not freed",
+    "allocated OSEntitlements XML freed"
+  ],
+  "not_covered": [
+    "kernel execution",
+    "audit token validation",
+    "signature hash implementation",
+    "native pairing"
+  ]
+}
++ python3 tools/prepare_nabu_storage.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --work build/nabu-storage-source --output log/ci/nabu-storage/source.json
+{
+  "sources": [
+    {
+      "name": "ShengUfs",
+      "commit": "af785c1777161a62931425c2faaa536ce0bebd5b"
+    },
+    {
+      "name": "nabu",
+      "commit": "54b4f98457f8e9e232cc0a077c20d08d0b2f0ac9"
+    }
+  ],
+  "board_patch_sha256": "9ac1aa04caa54d0ce9affe0598d91018b018f35f380b9f8369a45008b2f01148",
+  "firmware_route_patch_sha256": "d6a40df036d74803fe287fc0f0ac8fa9215f1771b355d62c48223a5d6beb9221",
+  "generated": [
+    {
+      "path": "iokit/Kernel/nabu_ufs/NabuBoard.h",
+      "sha256": "955f7fd5b4c973e7754a844317c68ac074779214f11dce3239305057c48c8bea"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/NabuDataContract.h",
+      "sha256": "5c34dd25cbb3915a24091673203b9f82b1d899e79146da4b38a21a71bb90ac3c"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/NabuDataIdentity.h",
+      "sha256": "4c77f0aac723dec9fc5f0818a0ffff4da7497f6f188a90dba3f1da0d8de3bf5d"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/NabuDataWriteCommands.h",
+      "sha256": "d53dd727d0283e8af13355f809e7b548365f98f91f3c9210e371a2f4f533df2c"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/NabuLogFormat.h",
+      "sha256": "c248ca19f5c73869e4bc455b5ad158a437b8b871fffcab4932ea3b40146f5dd2"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/NabuLogWriteCommands.h",
+      "sha256": "ddf0abd90b88bf1840f8ca29b598d0ee10e9edf1f1b502ed2344aca6ce613846"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/NabuLogWriter.h",
+      "sha256": "9cbca255f89dd572cac8c6171852f5d4aabdf1c4a3ac7ea526646a2c19e0e91d"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/NabuStorageApi.h",
+      "sha256": "53eff5762ae9ce75e8d9ed5398750680e86e79365b7c3e075e3eacf60861930c"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/NabuStorageContract.h",
+      "sha256": "757fd6355e1aa91e0af8e54e8c5d834f24408e2de12a33d012e1f93bb37cdcc6"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/NabuStoragePolicy.h",
+      "sha256": "5506bd992486800862bfa6b2faf82ff084a42bf6312bef52ee0efe09f9478d0d"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/NabuUfsResources.h",
+      "sha256": "7fae1352f31163db54e01fea9f1277a78824e715a848e82742ab6cd110572050"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/NabuUfsTransport.cpp",
+      "sha256": "052ebec0dc5c0d82cfc1614a2ee99df329b611f5da1e345a72b5d8ae61697417"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/RootCommands.h",
+      "sha256": "e78a4d6740fc3d73f53224827f64ab3c99ab1c38e33e259de4329e40ebab31da"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/RootDiagnostics.h",
+      "sha256": "0ad96da909e87d161b17694e32768a9d84500da96f975dcc6913535c413fde29"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/RootLayout.h",
+      "sha256": "83c9666a2780b510fc4d6fb2b475b9da806695b41cbc86b2f7c4992f1d6c0866"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/RootQueue.h",
+      "sha256": "001d06dcc4c3c7073704cffa3105a28d11e3e97985e7fcb49b8cc107216248bf"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/RootTransportLayout.h",
+      "sha256": "77699362f09e103ceda0d5f216d0be7749cdc1e88c6143ddd15ceb11dfd42e91"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/SmmuTakeover.h",
+      "sha256": "f02ddd6c164e4bbd2505de6d3cc49f0817daf00a85f4ca0e9254acabd238196e"
+    },
+    {
+      "path": "iokit/Kernel/nabu_ufs/TransferPoll.h",
+      "sha256": "742df51cdce6d06df6bf93294176f01305c9d1359c8ffdfb99daff7b76a1ece3"
+    }
+  ],
+  "storage_contract_sha256": "c90d69af61c63e2e07695fbc6839a46e602765b8ef7730501e34bcf934fb6842",
+  "log_capture_header_sha256": "66aca2940e069422652fc70eb71e6559f4f63b4faa4ae4ea906327f06a66d05b",
+  "log_runtime_sha256": "a77e81df29b3d4d53ce6c44b4d622206f776b3a536af14e46b6c8a01a553d38c",
+  "scope": "OS/SystemOS read-only; nabu-data=1 admits installed APFS Data; nabu-log-slot/span separately admits one prepared log extent"
+}
++ python3 tools/prepare_nabu_input.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-input/source.json
+{
+  "generated": [
+    {
+      "path": "iokit/Kernel/nabu_input/NabuTouch.cpp",
+      "source": "patches/nabu-input/NabuTouch.cpp",
+      "sha256_lf": "3ff66f6f5ae798252505542c830570a9be09269a406abc6f28837d000ab5f3df"
+    },
+    {
+      "path": "iokit/Kernel/nabu_input/NabuTouchPackets.h",
+      "source": "patches/nabu-input/NabuTouchPackets.h",
+      "sha256_lf": "a4d33cf69cdf369567f7af1a1a1c761b94a51dfab32339830b14cf59cf724166"
+    },
+    {
+      "path": "iokit/Kernel/nabu_input/NabuTouchReady.h",
+      "source": "patches/nabu-input/NabuTouchReady.h",
+      "sha256_lf": "37cccd10b9ccc2867c448e2e77c6b708c416369157bdf377bf79939d69dc13ba"
+    },
+    {
+      "path": "bsd/dev/nabu_input/NabuButtons.c",
+      "source": "patches/nabu-input/NabuButtons.c",
+      "sha256_lf": "7795569f525ba39247f953d131ebeb3c2486897ecc2c35dc1293d797e3c1205e"
+    }
+  ],
+  "entrypoints": [
+    "nabu_touch_init",
+    "nabu_buttons_init"
+  ],
+  "queue": "/dev/hakios-touch",
+  "five_finger_exit": "opt-in touch_exit=1",
+  "scope": "Source integration; hardware input requires device execution"
+}
++ python3 tools/prepare_nabu_native_apfs.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-native-apfs/source.json
+{
+  "enabled_by": "nabu-native-apfs=1",
+  "source": "Original 20F66 APFS closure is prelinked locally after compilation",
+  "legacy_reader_name": "apfsro",
+  "original_reader_name": "apfs",
+  "scope": "Source integration only; runtime registration and read/write qualification remain separate",
+  "sparse_patch_origin": "XnuPrelink 2b6ffb50117eee820b98aca9bd51b5c7dfb2970e; original 10063 patch applies to pinned 8796",
+  "generated": [
+    {
+      "path": "osfmk/kern/kalloc.c",
+      "sha256_lf": "882ae38614e7f1dec3e039d7002e013c6f79da38ac084a6dd4d07a3484249dd8"
+    },
+    {
+      "path": "bsd/vfs/vfs_init.c",
+      "sha256_lf": "8ead95f50d670e4b4a3e3fbbdee0fa7b1c3fcbf8a21a4a33047f3dabf63f3231"
+    },
+    {
+      "path": "bsd/vfs/kpi_vfs.c",
+      "sha256_lf": "c5c074f2a8a64f3f2d019ac783bc9a349f250a44a287ee943c103e75d0c6a883"
+    },
+    {
+      "path": "bsd/kern/bsd_init.c",
+      "sha256_lf": "79f53215d1120007f2f983e8e811bec93ce3f9c4367967fc468055598e3fe12b"
+    },
+    {
+      "path": "bsd/dev/nabu_native_apfs.c",
+      "sha256_lf": "96a367a0e331088727277c2f5e91008b95776c300e49f5f0af3677cdeaf1cf70"
+    },
+    {
+      "path": "iokit/Kernel/NabuDataLookup.cpp",
+      "sha256_lf": "d8dc2b358cce90ce404454f231d9d70c1f6dcbd16ae8e6729d00f9e286800fbe"
+    },
+    {
+      "path": "bsd/miscfs/apfs/apfs_vfsops.c",
+      "sha256_lf": "e0630f8ebdab46f6cdbbf55315e548fdf473fbe895b590c5c78cfbb8f255ff2d"
+    }
+  ]
+}
++ python3 tools/check_nabu_apfs_alias.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-apfs-alias
+PASS: cached alias parent/attributes/identity agree; failed and empty aliases do not rename vnodes
++ python3 tools/check_nabu_native_apfs.py --output log/ci/nabu-native-apfs/checks
+{
+  "passed": true,
+  "source_sha256_lf": "96a367a0e331088727277c2f5e91008b95776c300e49f5f0af3677cdeaf1cf70",
+  "result": "NABU APFS: bootstrap reader registered separately as apfsro\nNABU APFS: loading original com.apple.filesystems.apfs\nNABU APFS: load-status=0x5 registered=0 (registration may be deferred)\nNABU APFS: loading original com.apple.filesystems.apfs\nNABU APFS: load-status=0 registered=0 (registration may be deferred)\nNABU DATA BLOCK: kext load-status=0\nNABU APFS: original VFS registered type=24 flags=0x1\nPASS: disabled path, distinct legacy/native VFS owner, missing driver failure, deferred real registration required\n",
+  "scope": "Actual load/registration glue with mock OSKext/VFS; original kext execution pending"
+}
++ python3 tools/check_nabu_input.py --output log/ci/nabu-input/checks
+{
+  "passed": true,
+  "source_sha256_lf": "a4d33cf69cdf369567f7af1a1a1c761b94a51dfab32339830b14cf59cf724166",
+  "result": "PASS: native edges, multi-touch down/move/up, duplicate frame, checksum and restart patterns",
+  "ready_result": "PASS: GPIO39 rising latch, idle suppression, short pulse and transfer-time edge",
+  "ready_sha256_lf": "37cccd10b9ccc2867c448e2e77c6b708c416369157bdf377bf79939d69dc13ba",
+  "scope": "Actual packet/contact and ready-latch code; synthetic packets/registers, no hardware execution"
+}
++ python3 tools/check_nabu_storage.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-storage/host
+{
+  "passed": true,
+  "tests": [
+    {
+      "name": "TransferPoll",
+      "passed": true,
+      "output": "PASS: unaccepted, delayed, immediate, failed, stuck and fatal UFS completions"
+    },
+    {
+      "name": "SmmuTakeover",
+      "passed": true,
+      "output": "PASS: SMMU geometry/conflicts, VA64 high-DMA regression, full-range width limits, ordered configuration, reuse/repair and blocked-write refusal"
+    },
+    {
+      "name": "SmmuFirmwareRoute",
+      "passed": true,
+      "output": "PASS: run10 exact-SID retarget, old/shared context preservation, unused-bank selection, stale plan and blocked-write guards"
+    },
+    {
+      "name": "RootLayout",
+      "passed": true,
+      "output": "PASS: GPT CRC/geometry/partition faults, manifest hashes/names/attributes/overlap/overflow, 2048 bounded mutations"
+    },
+    {
+      "name": "RootCommands",
+      "passed": true,
+      "output": "PASS: actual command/queue path; malformed DMA responses, bounds, short reads, sense, quarantine, queue refusal and full-width DMA"
+    },
+    {
+      "name": "Policy",
+      "passed": true,
+      "output": "PASS: actual window bounds, sector conversion, overflow, EOF, nabu resources and clock gates"
+    }
+  ],
+  "scope": "ASan/UBSan on actual generated policies; simulated MMIO/DMA only; no device claim"
+}
++ python3 tools/check_nabu_log_writer.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-log-writer
+{
+  "passed": true,
+  "actual_generated_tree": true,
+  "inputs": [
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/iokit/Kernel/nabu_ufs/RootDiagnostics.h",
+      "sha256": "0ad96da909e87d161b17694e32768a9d84500da96f975dcc6913535c413fde29"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/iokit/Kernel/nabu_ufs/TransferPoll.h",
+      "sha256": "742df51cdce6d06df6bf93294176f01305c9d1359c8ffdfb99daff7b76a1ece3"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/iokit/Kernel/nabu_ufs/RootTransportLayout.h",
+      "sha256": "77699362f09e103ceda0d5f216d0be7749cdc1e88c6143ddd15ceb11dfd42e91"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/iokit/Kernel/nabu_ufs/NabuLogFormat.h",
+      "sha256": "c248ca19f5c73869e4bc455b5ad158a437b8b871fffcab4932ea3b40146f5dd2"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/iokit/Kernel/nabu_ufs/NabuLogWriteCommands.h",
+      "sha256": "ddf0abd90b88bf1840f8ca29b598d0ee10e9edf1f1b502ed2344aca6ce613846"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/iokit/Kernel/nabu_ufs/NabuLogWriter.h",
+      "sha256": "9cbca255f89dd572cac8c6171852f5d4aabdf1c4a3ac7ea526646a2c19e0e91d"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/iokit/Kernel/nabu_ufs/NabuDataWriteCommands.h",
+      "sha256": "d53dd727d0283e8af13355f809e7b548365f98f91f3c9210e371a2f4f533df2c"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/iokit/Kernel/nabu_ufs/NabuDataIdentity.h",
+      "sha256": "4c77f0aac723dec9fc5f0818a0ffff4da7497f6f188a90dba3f1da0d8de3bf5d"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/iokit/Kernel/nabu_ufs/NabuStoragePolicy.h",
+      "sha256": "5506bd992486800862bfa6b2faf82ff084a42bf6312bef52ee0efe09f9478d0d"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/iokit/Kernel/nabu_ufs/RootCommands.h",
+      "sha256": "e78a4d6740fc3d73f53224827f64ab3c99ab1c38e33e259de4329e40ebab31da",
+      "integrated_sha256": "e78a4d6740fc3d73f53224827f64ab3c99ab1c38e33e259de4329e40ebab31da"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/nabu-storage/NabuLogWriterTest.cpp",
+      "sha256": "c26bb31559097cdb11e99f021c3ee298cbd06f838b471683b2732a69c96f952d"
+    }
+  ],
+  "large_fixture": {
+    "slot": 2,
+    "span": 10,
+    "snapshot_bytes": 671088640,
+    "data_bytes": 536870912,
+    "data_sha256": "7fb0c8e3728891a5bacd5178fda77d45c0d31e947430ece26b3d6867d23a90da",
+    "complete": true,
+    "independent_reader_verified": true
+  },
+  "test_output": "PASS command gates: bounds/overflow, wrong LUN/CDB, immutable manifest, after-lock poison/fatal/busy, no rejected DMA writes\nPASS writer: full-slot freshness, manifest/reserved CRC, BEGIN/DATA/END hashes, sequence/padding recovery, END reservation and loss flags\nPASS failures: partial payload/header, both sync stages, torn claim, target reuse, post-read failure, no retry/overwrite\nPASS v2 640 MiB extent, exact slot/span binding, far-tail freshness, prior/next extent exclusion, immutable manifest and 512 MiB continuous committed stream\nPASS Data: NXSB identity/checksum, explicit enable, system/log exclusion, 512-byte RMW, chunk crossing, last block, FUA/flush and transport errors\nPASS all actual writer/command scenarios; hardware and medium effects simulated",
+  "scope": "Actual writer/format/command logic under ASan/UBSan with simulated MMIO, DMA and medium; no device claim"
+}
++ python3 tools/check_nabu_log_capture.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-log-capture
+{
+  "passed": true,
+  "host_result": "5 production capture suites passed: producers, msgbuf, 512 MiB boundary, immutable-prefix publication, atomic loss/seal",
+  "capture_bytes": 536870912,
+  "source_files": [
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/osfmk/arm64/loader_return.c",
+      "sha256": "92081e4a10622f401655753f20b96de55a807e61ce7e3961fcd3fd21f952b030"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/bsd/kern/subr_log.c",
+      "sha256": "863ccbc42acb82c1feb373ef970f46bdfa42bda1a65b9703e685651f78b26256"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/nabu-storage/NabuLogCapture.h",
+      "sha256": "66aca2940e069422652fc70eb71e6559f4f63b4faa4ae4ea906327f06a66d05b"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/8796/nabu-log-capture.patch",
+      "sha256": "5005257b5a20d66ca23916d019fdd83759beeca13b487b94027c2e4d1476783a"
+    }
+  ],
+  "normal_return_finish_before_shutdown": true,
+  "seal_return_contract": "0 success / EBUSY leaves stream unsealed",
+  "scope": "Extracted production producer functions and core with ASan/UBSan and host pthread atomics; DAIF effects mocked. Native kernel layout, actual ARM concurrency, disk and device behavior not verified here.",
+  "coverage": "kprintf + explicit loader lines + user console + live msgbuf characters; existing mirrored source messages retained; CR normalization matches loader text; post-seal output is outside saved stream."
+}
++ python3 tools/check_nabu_panic_early.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-panic-early
+{
+  "status": "passed",
+  "host_result": "PASS: first panic, va_list preservation, nested entry, bounded formatting, terminal replay",
+  "source_patch_applied": false,
+  "capture_before_machine_handler": true,
+  "loader_return_source_changed": false,
+  "arm64_apple_va_list_compiled": true,
+  "replay_visible_to_native_prelink_exports": true,
+  "formatting": "host libc; actual XNU helper and NabuReturnTrace reporter",
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "device_executed": false
+}
++ python3 tools/check_nabu_log_runtime.py --output log/ci/nabu-log-runtime
+{
+  "passed": true,
+  "inputs": [
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/nabu-storage/NabuLogRuntime.inc",
+      "sha256": "a77e81df29b3d4d53ce6c44b4d622206f776b3a536af14e46b6c8a01a553d38c"
+    },
+    {
+      "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/patches/nabu-storage/NabuLogRuntimeTest.cpp",
+      "sha256": "f826ff3b0d3f2ecaa4f1397d7723198affb58d9953a6675f8014a159be5eda44"
+    }
+  ],
+  "test_output": "PASS strict log-slot arguments, absent/invalid/duplicate/length cases, KERNEL call priority, allocation/start failure and no unstarted writer I/O\nPASS pump at most 128 DATA records, lock released between records, immutable published-prefix snapshots, advance only after commit, write failure stops scheduling\nPASS finish marks pump stopped before seal, drains sealed prefix, END last, idempotence, EBUSY/no END, END failure/no complete, capture loss\nPASS capacity failure still commits incomplete END; late requeue after finalization performs no I/O\nPASS GPU checkpoint observes only committed bytes; no writes, sealing or scheduling; unavailable on failed/finishing capture\nPASS display checkpoint commits a fixed prefix, preserves future capture, releases root lock per record and reports actual write/finish failures\nPASS actual NabuLogRuntime scheduling and termination control flow",
+  "scope": "Actual included runtime/parser/scheduling flow under ASan/UBSan; capture, writer, locks and timer endpoints simulated; no device claim"
+}
++ python3 tools/check_nabu_log_format.py --output log/ci/nabu-log-format --native-fixture log/ci/nabu-log-writer/valid-slot.bin
+test_bad_later_header_preserves_prefix (__main__.FormatChecks.test_bad_later_header_preserves_prefix) ... ok
+test_begin_rules (__main__.FormatChecks.test_begin_rules) ... ok
+test_deployment_preflight_binds_fresh_slot (__main__.FormatChecks.test_deployment_preflight_binds_fresh_slot) ... ok
+test_deployment_preflight_rejects_changed_or_used_slot (__main__.FormatChecks.test_deployment_preflight_rejects_changed_or_used_slot) ... ok
+test_end_hash_flags_loss_error_and_seal (__main__.FormatChecks.test_end_hash_flags_loss_error_and_seal) ... ok
+test_extent_selection_checks_full_tail_and_reserves_zero_units (__main__.FormatChecks.test_extent_selection_checks_full_tail_and_reserves_zero_units) ... ok
+test_large_complete_stream_exceeds_old_ring (__main__.FormatChecks.test_large_complete_stream_exceeds_old_ring) ... ok
+test_manifest_bad_crc_and_reserved (__main__.FormatChecks.test_manifest_bad_crc_and_reserved) ... ok
+test_manifest_geometry_version_and_slot (__main__.FormatChecks.test_manifest_geometry_version_and_slot) ... ok
+test_manifest_roundtrip (__main__.FormatChecks.test_manifest_roundtrip) ... ok
+test_never_select_occupied_header_or_payload (__main__.FormatChecks.test_never_select_occupied_header_or_payload) ... ok
+test_no_end_is_incomplete (__main__.FormatChecks.test_no_end_is_incomplete) ... ok
+test_no_space_for_end_rejects_last_data (__main__.FormatChecks.test_no_space_for_end_rejects_last_data) ... ok
+test_nonzero_after_end_is_incomplete (__main__.FormatChecks.test_nonzero_after_end_is_incomplete) ... ok
+test_output_reuse_refused (__main__.FormatChecks.test_output_reuse_refused) ... ok
+test_prepared_not_started (__main__.FormatChecks.test_prepared_not_started) ... ok
+test_receipt_bindings (__main__.FormatChecks.test_receipt_bindings) ... ok
+test_record_uuid_mismatch (__main__.FormatChecks.test_record_uuid_mismatch) ... ok
+test_snapshot_wrong_size (__main__.FormatChecks.test_snapshot_wrong_size) ... ok
+test_torn_header_and_payload (__main__.FormatChecks.test_torn_header_and_payload) ... ok
+test_v2_bounds_and_version_size_mismatch (__main__.FormatChecks.test_v2_bounds_and_version_size_mismatch) ... ok
+test_v2_extent_roundtrip_and_receipt_span (__main__.FormatChecks.test_v2_extent_roundtrip_and_receipt_span) ... ok
+test_v2_preflight_checks_entire_manifest_extent (__main__.FormatChecks.test_v2_preflight_checks_entire_manifest_extent) ... ok
+test_zero_manifest_does_not_claim_free_slot (__main__.FormatChecks.test_zero_manifest_does_not_claim_free_slot) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 3.653s
+
+OK
+{
+  "passed": true,
+  "tests_run": 24,
+  "failures": 0,
+  "errors": 0,
+  "scope": "Offline format/recovery and bounded zero-slot selection; no device I/O",
+  "native_fixture": {
+    "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/log/ci/nabu-log-writer/valid-slot.bin",
+    "matched": true,
+    "data_bytes": 65541,
+    "data_sha256": "0ac76c64bcf184eda7788dc4b9dc93aaee0308150931c688ce6f37e082a5d00a"
+  }
+}
++ python3 tools/check_return_diagnostics.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/return-diagnostics-host
+{
+  "passed": true,
+  "host_result": "8 return routing/format scenarios passed; IRQ and firmware effects are mocked",
+  "source_sha256": "92081e4a10622f401655753f20b96de55a807e61ce7e3961fcd3fd21f952b030",
+  "scope": "Extracted timer routing and diagnostic formatting; mock IRQ/scheduler/hardware. No board claim."
+}
++ python3 tools/prepare_nabu_display_power.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-display-power/source.json
++ python3 tools/prepare_nabu_ca_trace_bridge.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-ca-trace-bridge/source.json
++ python3 tools/prepare_nabu_ca_ipc_trace.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-ca-ipc-trace/source.json
+{
+  "files": {
+    "mach_msg.c": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/osfmk/ipc/mach_msg.c",
+    "ipc_mqueue.c": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/osfmk/ipc/ipc_mqueue.c",
+    "ipc_kmsg.c": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/osfmk/ipc/ipc_kmsg.c"
+  },
+  "header": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/osfmk/kern/NabuCaIpcTrace.h",
+  "events": [
+    64,
+    75
+  ],
+  "default_enabled": false,
+  "wire_message_changes": false,
+  "bridge_required": [
+    "nabu_ca_ipc_trace_window",
+    "nabu_ca_ipc_trace_record"
+  ]
+}
++ python3 tools/check_nabu_ca_trace_bridge.py --output log/ci/nabu-ca-trace-bridge/check --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree
+{"passed": true, "concurrent_markers": 8000, "full_u64_arguments": true, "errno_preserved": true, "closed_window_inert": true, "window_half_pair_preserved": true, "installer_idempotent": true, "device_executed": false}
++ python3 tools/check_nabu_ca_ipc_trace.py --output log/ci/nabu-ca-ipc-trace/check
+{"passed": true, "actual_functions": ["ipc_mqueue_post", "ipc_mqueue_send_locked", "ipc_mqueue_select_on_thread_locked", "ipc_kmsg_send", "mach_msg_trap_send", "mach_msg_receive_results_kevent"], "sanitizers": ["address", "undefined"], "installer_idempotent": true, "helper_c11_checked": true, "concurrent_token_producers": 4, "concurrent_begin_result_pairs": 400, "substituted": ["host port/waitq/turnstile scheduling", "user copyin/copyout", "trace bridge callback"], "kernel_or_device_executed": false}
++ python3 tools/check_nabu_dpu_display_lifecycle.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-dpu-lifecycle.json
+{
+  "scope": "Host substitutes around actual listener/client/ledger functions; no device or GPU/scanout execution",
+  "host_result": "PASS 19 actual-code lifecycle, VSync ABI/timebase, concurrent notification, checkpoint and ledger/wait groups; no software ticks",
+  "arm64_framebuffer_compiled": false,
+  "passed": true
+}
++ python3 tools/check_nabu_gpu_surface_read.py --output log/ci/nabu-gpu-surface-read
+{"result": "pass", "production_source": "patches/nabu-gpu/NativeAdrenoScheduler.cpp", "production_scheduler_compiled": true, "production_red_black_tree": true, "suites": 18, "cases": ["submitted snapshot excludes unrelated later work", "accepted writer before hardware publication", "physical alias and scattered descriptor", "new alias during display lease", "GPU reads overlap display", "multiple display readers", "fault retains live GPU mapping", "cancelled callback is not delivered", "pending producer close aborts display", "legacy refusal leaves no orphan job", "unrelated mappings avoid global alias queries", "late alias preserves exact offsets with nested and duplicate source intervals", "released backing index cannot survive descriptor reuse", "4000 fragmented physical pages use one cached logical reservation", "unsorted overlapping ranges form an exact union with real holes", "different mapping handles keep independent lifetime references", "cache merges never skip new active-reader reservations", "merged ranges are removed with their mapping generation"], "raw_physical_mapping_test": true, "indexed_mapping_prefilter": true, "unrelated_mapping_full_queries_before": 262144, "unrelated_mapping_full_queries_after": 0, "fragmented_page_reservations_before": 4000, "fragmented_page_reservations_after": 1, "production_adapter_compiled": true, "adapter_null_unpublished_not_ready": true, "adapter_preserves_read_until_explicit_release": true, "adapter_pending_kicks_completion_worker": true, "sanitizers": ["address", "undefined"], "mocked": ["IOMemoryDescriptor", "VM physical alias lookup and mapping reference counters", "ring hardware timestamps", "hardware submit"], "device_execution": false}
++ python3 tools/check_nabu_gpu_irq.py --output log/ci/nabu-gpu-irq
+{"passed": true, "production_binding_and_irq_decoder": true, "decoder_source": "src/nabu/gpu/a640/NativeAdrenoIrq.cpp", "a640_mask": "0x13d0e3c2", "a640_cp_error_mask": "0xf7", "a640_ib_status_and_cp_protect_checked": true, "gpu_spi": 332, "level_triggered": true, "synthetic_gpu_poll_calls": 0, "source_clear_before_eoi": true, "fault_masks_without_self_drain": true, "thread_teardown_drains_handler": true, "smmu_poll_preserved": true, "sanitizers": ["address", "undefined"], "mocked": ["GIC delivery/drain", "GPU MMIO", "thread_call scheduling"], "device_executed": false}
++ python3 tools/check_nabu_gpu_opp.py --output log/ci/nabu-gpu-opp
+Traceback (most recent call last):
+  File "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/tools/check_nabu_gpu_opp.py", line 398, in <module>
+    main()
+    ~~~~^^
+  File "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/tools/check_nabu_gpu_opp.py", line 379, in main
+    raise RuntimeError(name + ": " + (result.stdout + result.stderr).decode(errors="replace")[-6000:])
+RuntimeError: run: Assertion failed: (nativeAdrenoA640Opp(reference.khz, &selected) && selected.gpuKhz == reference.khz && selected.arcLevel == reference.arc && selected.ddrKbps == reference.ddr), function main, file opp.cpp, line 276.
+
++ true
++ python3 tools/check_nabu_gpu_deferred_close.py --output log/ci/nabu-gpu-deferred-close
+{"result": "pass", "suites": 6, "actual_production_functions": true, "held_longer_than_two_seconds": true, "retire_reclaims_slot": true, "gpu_fault_retains_client": true, "duplicate_close_once": true, "running_callback_release_wait": true, "termination_outside_gpu_lock": true, "kernel_and_process_slots_independent": true, "sanitizers": ["address", "undefined"], "idle_held_reader_does_not_reschedule": true, "mocked": ["IOKit references and locks", "GPU core releaseAll and lease state", "scheduler callback list and IRQ completion"], "device_executed": false}
++ python3 tools/check_nabu_display_power.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-display-power/checks
+{
+  "passed": true,
+  "result": "KTZ8866 wire reads/writes, NACK/clock failures, pin restoration, 1536 power transitions, readback errors and actual selector dispatch passed",
+  "scope": "Host protocol/selector tests; physical backlight requires device verification"
+}
++ python3 tools/check_nabu_display.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-display-host
+{
+  "passed": true,
+  "host_result": "17 native/invalid/legacy display cases passed",
+  "source_sha256": "806ea253d27d433ff65a8e63e8cbe97d79c93e3bf427b9d00f18a86011c359c5",
+  "model_independent_hardware_nodes": true,
+  "identity_only_differences": [
+    "/model",
+    "/product/product-id"
+  ],
+  "scope": "Actual configuration method under ASan/UBSan with registry/boot-video mocks; no panel or desktop claim."
+}
++ python3 tools/check_nabu_export_contract.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/nabu-export-contract.json
+{
+  "schema_version": 1,
+  "contract": "20F66-37-v1",
+  "status": "passed",
+  "excluded_count": 24,
+  "source_files_checked": {
+    "xnu-8796": 3760,
+    "hakios-8796-reference": 552,
+    "prepared_tree": 4014
+  },
+  "evidence_mode": "tracked-locked-snapshot",
+  "generated_file": {
+    "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/config/Private.arm64.nabu.exports",
+    "bytes": 2859,
+    "sha256": "92246e791b629798b7a6ec0c99d16907bacb087f2397d36a5a1145d88921cef2"
+  },
+  "receipt": {
+    "path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/config/nabu-export-contract.receipt.json",
+    "bytes": 1972,
+    "sha256": "b3427cc92a6df8c8fe1774d8e01f6b87979dfe094166052bf86414dd06806b58"
+  },
+  "candidate_check": null,
+  "native_export_check_required": true,
+  "abi_qualified": false,
+  "device_execution_performed": false
+}
++ export NABU_EXPORT_CONTRACT=20F66-37-v1
++ NABU_EXPORT_CONTRACT=20F66-37-v1
++ export NABU_EXPORT_CONTRACT_ROOT=/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os
++ NABU_EXPORT_CONTRACT_ROOT=/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os
++ python3 -m pip install --disable-pip-version-check --only-binary=:all: --target build/host-tools/capacity unicorn==2.1.4
+Collecting unicorn==2.1.4
+  Downloading unicorn-2.1.4-cp37-abi3-macosx_11_0_arm64.whl.metadata (4.2 kB)
+Downloading unicorn-2.1.4-cp37-abi3-macosx_11_0_arm64.whl (12.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.1/12.1 MB 79.1 MB/s  0:00:00
+Installing collected packages: unicorn
+Successfully installed unicorn-2.1.4
++ python3 tools/check_bootstrap_capacity.py --tree /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree --output log/ci/bootstrap-capacity
+{"passed": true, "cases": 21, "old_budget_rejected": true}
++ cd /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/src/hakios-8796
++ bash xnu-deps/setup.sh
++ tee /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/log/ci/setup.log
+setup: fetching AvailabilityVersions
+setup: fetching libdispatch
+setup: fetching libpthread
+setup: fetching mm_bootstrap_cmds
+setup: fetching tcsh
+setup: fetching unifdef
+setup: making the SDK: links to /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/reference-theos/sdks/iPhoneOS16.5.sdk
+setup: stage 1 done
+setup: exporting the kernel's headers (xnu-build.sh exporthdrs)
+setup: building libfirehose_kernel.a
+setup: building libpthread_kext.a
+-rw-r--r--  1 runner  staff  48528 Dec 12 04:29 /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/src/hakios-8796/xnu-deps/sdk/iPhoneOS16.5.xnu.sdk/usr/local/lib/kernel/libpthread_kext.a
+setup: stage 2 done; now: ./xnu-build.sh -j3 -k
++ set +e
++ bash xnu-build.sh -j3 -k
++ tee /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/log/ci/kernel-build.log
+       GENERATE bsd/sys/sysproto.h from bsd.syscalls.master
+             CC mac_audit.o
+            IIG IOBufferMemoryDescriptor.h
+       GENERATE bsd.syscalls.master from /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/bsd/kern/syscalls.master
+             CC randomdev.o
+            IIG IODataQueueDispatchSource.h
+             CC mac_base.o
+             CC memdev.o
+            IIG IODispatchQueue.h
+            IIG IODispatchSource.h
+             CC mem.o
+            IIG IODMACommand.h
+             CC munge.o
+             CC mac_data.o
+            IIG IOEventLink.h
+             CC unix_startup.o
+             CC mac_label.o
+            IIG IOInterruptDispatchSource.h
+             CC mac_necp.o
+             CC hakios.audio.o
+            IIG IOMemoryDescriptor.h
+             CC mac_process.o
+            IIG IOMemoryMap.h
+             CC hakios.version.o
+            IIG IOService.h
+             CC hakios.platform.o
+            IIG IOServiceNotificationDispatchSource.h
+             CC mac_vfs.o
+             CC hakios.stubs.o
+             CC hakios.input.o
+            IIG IOServiceStateNotificationDispatchSource.h
+            IIG IOUserClient.h
+             CC hakios.fairplay.o
+            IIG IOUserServer.h
+            IIG IOWorkGroup.h
+            IIG OSAction.h
+             CC hakios.net.o
+             CC mac_vfs_subr.o
+            IIG OSObject.h
+             CC hakios.image.o
+             CC mac_skywalk.o
+            C++ IOUserServer.cpo
+             CC hakios.sparse.o
+             CC mac_system.o
+             CC hakios.apfs_check.o
+             CC mac_sysv_sem.o
+             CC mac_sysv_shm.o
+             CC hakios.adsp.o
+             CC mac_sysv_msg.o
+             CC mac_posix_sem.o
+            C++ KernelConfigTables.cpo
+             CC mac_posix_shm.o
+            C++ IOKitBSDInit.cpo
+             CC mac_socket.o
+             CC hakios.speaker.o
+             CC mac_pipe.o
+            C++ DINetBootHook.cpo
+             CC hakios.sound.o
+             CC mac_iokit.o
+            C++ RootDomainUserClient.cpo
+             CC mac_file.o
+            C++ IOPowerConnection.cpo
+             CC hakios.guard.o
+             CC mac_priv.o
+             CC hakios.mic.o
+            C++ IOWatchDogTimer.cpo
+             CC mac_pty.o
+             CC mac_kext.o
+            C++ IOPerfControl.cpo
+             CC mac_mach.o
+             CC hakios.virtio_sound.o
+            C++ IOWorkloadConfig.cpo
+             CC hakios.bt.o
+     LDFILELIST security
+             CC hakios.camera.o
+            C++ IOSkywalkSupport.cpo
+            MIG device_server.h
+            MIG device_server.c
+            C++ IONVRAMController.cpo
+            C++ IOPMrootDomain.cpo
+            MIG audit_triggers_user.c
+             CC hakios.torch.o
+            MIG clock_reply_user.c
+             CC hakios.socinfo.o
+            MIG coalition_notification_user.c
+             CC hakios.adreno.o
+            MIG exc_user.c
+            MIG fairplayd_notification_user.c
+             CC hakios.haptic.o
+            MIG arcade_upcall_user.c
+            MIG host_notify_reply_user.c
+             CC hakios.virtio_input.o
+            C++ AppleARMSMP.cpo
+             CC hakios.goodix.o
+            MIG ktrace_background_user.c
+            C++ NabuUfsTransport.cpo
+            MIG memory_error_notification_user.c
+             CC hakios.buttons.o
+            MIG mach_exc_user.c
+             CC hakios.qmi.o
+            MIG mach_notify_user.c
+            C++ NabuTouch.cpo
+             CC hakios.mpss.o
+            MIG mach_test_upcall_user.c
+            C++ NabuDataLookup.cpo
+            MIG resource_notify_user.c
+            C++ NabuBacklight.cpo
+            MIG task_access_user.c
+            C++ NabuDpuDisplay.cpo
+            MIG telemetry_notification_user.c
+            MIG iocompressionstats_notification_user.c
+            MIG upl_user.c
+            C++ NabuDpuScanoutCore.cpo
+             CC hakios.cell.o
+            C++ NabuDpuPageTable.cpo
+            MIG vfs_nspace_user.c
+             CC hakios.nas.o
+            C++ NabuDpuMapper.cpo
+            MIG vm_map_user.c
+             CC hakios.ipa.o
+            C++ NabuDpuVBlank.cpo
+            MIG sysdiagnose_notification_user.c
+             CC hakios.virtio_net.o
+             CC hakios.battery.o
+            MIG arcade_register_server.c
+             CC NabuDpuArmSmmu4KContext.o
+             CC NabuDpuArmSmmu4KProgram.o
+             CC hakios.cpufreq.o
+            MIG clock_server.c
+            C++ OSObject.iig.cpo
+             CC hakios.thermal.o
+            C++ OSAction.iig.cpo
+            MIG mach_eventlink_server.c
+             CC hakios.pmic.o
+            C++ IOService.iig.cpo
+             CC hakios.battguard.o
+            MIG exc_server.c
+             CC hakios.ufs.o
+            MIG host_priv_server.c
+            C++ IOUserClient.iig.cpo
+            MIG host_security_server.c
+             CC hakios.ufshc.o
+            C++ IOMemoryDescriptor.iig.cpo
+            MIG mach_exc_server.c
+             CC hakios.virtio_blk.o
+            C++ IOBufferMemoryDescriptor.iig.cpo
+            MIG mach_host_server.c
+             CC hakios.wifi.o
+            C++ IOMemoryMap.iig.cpo
+            MIG mach_notify_server.c
+            C++ IODispatchSource.iig.cpo
+            MIG mach_port_server.c
+            C++ IODispatchQueue.iig.cpo
+            C++ IOInterruptDispatchSource.iig.cpo
+            MIG mach_vm_server.c
+             CC hakios.wlfw.o
+            MIG mach_voucher_server.c
+            C++ IODataQueueDispatchSource.iig.cpo
+             CC hakios.lx.o
+            MIG memory_entry_server.c
+            C++ IOServiceNotificationDispatchSource.iig.cpo
+             CC hakios.sta.o
+            MIG processor_server.c
+             CC hakios.apple80211.o
+            C++ IOServiceStateNotificationDispatchSource.iig.cpo
+            MIG processor_set_server.c
+            C++ IOEventLink.iig.cpo
+             CC crc32.o
+             CC random.o
+            MIG restartable_server.c
+            C++ IOWorkGroup.iig.cpo
+             CC scanc.o
+             CC strsep.o
+            MIG task_server.c
+             CC bcd.o
+            C++ IOUserServer.iig.cpo
+             CC memchr.o
+            MIG thread_act_server.c
+             CC url_encode.o
+             CC vfs_attrlist.o
+            C++ IODMACommand.iig.cpo
+            MIG upl_server.c
+            C++ IOLib.cpo
+            MIG vm_map_server.c
+            MIG vm32_map_server.c
+            C++ IOLocks.cpo
+             CC vfs_bio.o
+            C++ IOConditionLock.cpo
+            MIG UNDRequest.c
+            C++ IOStartIOKit.cpo
+            MIG UNDReplyServer.c
+             CC vfs_cache.o
+            C++ IODeviceTreeSupport.cpo
+            MIG gssd_mach.c
+            C++ IORegistryEntry.cpo
+            MIG gssd_mach.h
+             CC vfs_cluster.o
+            MIG kextd_mach.c
+            C++ IOService.cpo
+            MIG kextd_mach.h
+            MIG lockd_mach.c
+             CC vfs_conf.o
+            MIG lockd_mach.h
+             CC vfs_fslog.o
+             CC vfs_init.o
+       GENASSYM /Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/osfmk/arm64/genassym.c
+             CC vfs_lookup.o
+             CC caches.o
+            C++ IOServicePM.cpo
+             CC copyio.o
+             CC vfs_subr.o
+             CC cpu.o
+             CC cpu_common.o
+             CC cpuid.o
+             CC dbgwrap.o
+             CC arm_timer.o
+             CC vfs_syscalls.o
+            C++ IOPMinformee.cpo
+             CC arm_init.o
+            C++ IOPMinformeeList.cpo
+             CC arm_vm_init.o
+            C++ IOPMPowerStateQueue.cpo
+             CC arm64_hypercall.o
+            C++ IOCatalogue.cpo
+             CC io_map.o
+             CC loose_ends.o
+            C++ IOPMPowerSource.cpo
+             CC vfs_support.o
+             CC locks_arm.o
+             CC vfs_utfconv.o
+             CC iofilter.o
+            C++ IOPMPowerSourceList.cpo
+             CC lowmem_vectors.o
+             CC vfs_unicode.o
+             CC sleh.o
+            C++ IOPMGR.cpo
+             CC vfs_vnops.o
+            C++ IOPolledInterface.cpo
+             CC machine_cpuid.o
+             CC vfs_xattr.o
+             CC machine_routines_common.o
+            C++ IOWorkLoop.cpo
+             CC machine_routines.o
+             CC vnode_if.o
+            C++ IOEventSource.cpo
+             CC kpi_vfs.o
+             CC machine_task.o
+            C++ IOInterruptEventSource.cpo
+             CC machine_routines_apple.o
+             CC vfs_fsevents.o
+             CC pal_routines.o
+            C++ IOCommandGate.cpo
+             CC model_dep.o
+            C++ IOCommand.cpo
+             CC vfs_cprotect.o
+            C++ IOCommandPool.cpo
+             CC pcb.o
+             CC doc_tombstone.o
+            C++ IOCommandQueue.cpo
+             CC rtclock.o
+            C++ IODMAEventSource.cpo
+             CC vfs_disk_conditioner.o
+             CC status.o
+             CC dead_vnops.o
+            C++ IOFilterInterruptEventSource.cpo
+             CC devfs_fdesc_support.o
+             CC status_shared.o
+            C++ IOTimerEventSource.cpo
+             CC fifo_vnops.o
+             CC commpage.o
+             CC spec_vnops.o
+            C++ IOBufferMemoryDescriptor.cpo
+             CC kdp_machdep.o
+             CC kdp_vm.o
+            C++ IODMACommand.cpo
+             CC devfs_tree.o
+             CC kpc.o
+             CC platform_tests.o
+             CC devfs_vnops.o
+            C++ IODeviceMemory.cpo
+             CC devfs_vfsops.o
+            C++ IOInterleavedMemoryDescriptor.cpo
+             CC alternate_debugger.o
+             CC mockfs_fsnode.o
+             CC machine_remote_time.o
+            C++ IOMapper.cpo
+             CC counter.o
+             CC mockfs_vfsops.o
+             CC generic_arm64_support.o
+            C++ IOMemoryCursor.cpo
+             CC mockfs_vnops.o
+             CC loader_return.o
+             CC apfs_deflate.o
+            C++ IOMemoryDescriptor.cpo
+             CC user_exception_trace.o
+             CC apfs_zbitmap.o
+             CC gic_v3_irq.o
+             CC apfs_lib.o
+             CC psci_smp.o
+             CC gssd_mach.o
+             CC lockd_mach.o
+             CC KUNCUserNotifications.o
+            C++ IOMultiMemoryDescriptor.cpo
+             CC apfs_write.o
+             CC kdp.o
+             CC apfs_store.o
+            C++ IORangeAllocator.cpo
+             CC kern_stackshot.o
+             CC apfs_vfsops.o
+            C++ IOSubMemoryDescriptor.cpo
+             CC apfs_vnops.o
+            C++ IOGuardPageMemoryDescriptor.cpo
+             CC kdp_common.o
+            C++ IOPlatformExpert.cpo
+             CC ramfs.o
+             CC kdp_udp.o
+             CC BTree.o
+            C++ GenericARMPE.cpo
+             CC kdp_core.o
+             CC BTreeAllocate.o
+            C++ MiniIOSurface.cpo
+             CC user_core.o
+             CC BTreeMiscOps.o
+             CC out_buffer.o
+             CC BTreeNodeOps.o
+             CC out_disk.o
+            C++ MiniIOMobileFramebuffer.cpo
+             CC BTreeNodeReserve.o
+             CC out_lz4.o
+             CC BTreeScanner.o
+             CC out_net.o
+             CC BTreeTreeOps.o
+             CC out_progress_notify.o
+            C++ hakios.stubs.cpo
+             CC BTreeWrapper.o
+             CC out_shmem.o
+            C++ hakios.gpu.cpo
+             CC CatalogUtilities.o
+             CC FileExtentMapping.o
+             CC out_zlib.o
+            C++ hakios.battery.cpo
+             CC out_memory_backing_aware_buffer.o
+             CC FileIDsServices.o
+             CC processor_core.o
+            C++ hakios.wlan.cpo
+             CC MacOSStubs.o
+             CC kdp_serial.o
+             CC UnicodeWrappers.o
+            C++ MiniAppleKeyStore.cpo
+             CC ipc_entry.o
+             CC VolumeAllocation.o
+             CC ipc_eventlink.o
+            C++ MiniIONetworkStack.cpo
+             CC ipc_hash.o
+            C++ IOPlatformIO.cpo
+             CC ipc_importance.o
+            C++ IOCPU.cpo
+             CC hfs_attrlist.o
+            C++ IOPlatformActions.cpo
+             CC hfs_btreeio.o
+             CC ipc_init.o
+             CC ipc_kmsg.o
+             CC hfs_builtin.o
+            C++ IONVRAM.cpo
+             CC hfs_catalog.o
+             CC hfs_chash.o
+             CC ipc_mqueue.o
+             CC hfs_cnode.o
+            C++ IODMAController.cpo
+             CC ipc_notify.o
+             CC hfs_cprotect.o
+             CC ipc_object.o
+             CC hfs_endian.o
+            C++ IOInterruptController.cpo
+             CC ipc_port.o
+             CC hfs_extents.o
+            C++ PassthruInterruptController.cpo
+             CC hfs_fsinfo.o
+            C++ IOUserClient.cpo
+             CC ipc_pset.o
+             CC hfs_hotfiles.o
+             CC ipc_right.o
+             CC hfs_journal.o
+             CC ipc_space.o
+            C++ IOKitDebug.cpo
+             CC ipc_service_port.o
+             CC ipc_voucher.o
+            C++ IODataQueue.cpo
+             CC hfs_link.o
+             CC mach_debug.o
+            C++ IOSharedDataQueue.cpo
+             CC hfs_lookup.o
+             CC mach_kernelrpc.o
+             CC hfs_notification.o
+            C++ Tests.cpo
+             CC mach_msg.o
+             CC hfs_quota.o
+             CC hfs_readwrite.o
+             CC mach_port.o
+             CC affinity.o
+            C++ TestIOMemoryDescriptor.cpo
+             CC hfs_resize.o
+             CC ast.o
+             CC backtrace.o
+            C++ TestIOConnectMapMemoryPortLeak45265408.cpo
+             CC hfs_search.o
+             CC btlog.o
+            C++ TestIODeviceMemoryRosetta.cpo
+             CC hfs_vfsops.o
+            C++ TestIOUserClient2022Entitlements.cpo
+             CC build_config.o
+            C++ TestIOServiceUserNotification.cpo
+             CC clock.o
+             CC hfs_vfsutils.o
+            C++ IOStatistics.cpo
+             CC clock_oldops.o
+             CC hfs_vnops.o
+             CC coalition.o
+            C++ IOInterruptAccounting.cpo
+             CC compact_id.o
+             CC hfs_xattr.o
+            C++ IOReporter.cpo
+             CC core_analytics.o
+             CC counter_common.o
+             CC cpu_quiesce.o
+             CC rangelist.o
+            C++ IOSimpleReporter.cpo
+             CC debug.o
+             CC routefs_ops.o
+            C++ IOStateReporter.cpo
+             CC decmpfs.o
+             CC ecc_logging.o
+            C++ IOHistogramReporter.cpo
+             CC energy_perf.o
+             CC net_stubs.o
+             CC exception.o
+             CC bpf.o
+            C++ IOReportLegend.cpo
+             CC extmod_statistics.o
+            C++ IORTC.cpo
+             CC host.o
+             CC IOStringFuncs.o
+             CC bpf_filter.o
+             CC host_notify.o
+     LDFILELIST iokit
+             CC ipc_clock.o
+             CC if_bridge.o
+             CC device_tree.o
+             CC ipc_host.o
+             CC bootargs.o
+             CC ipc_kobject.o
+             CC pe_gen.o
+             CC kcformat.o
+             CC ipc_mig.o
+             CC pe_bootargs.o
+             CC pe_consistent_debug.o
+             CC ipc_misc.o
+             CC pe_fiq.o
+             CC ipc_tt.o
+             CC pe_identify_machine.o
+             CC if.o
+             CC pe_init.o
+             CC pe_kprintf.o
+             CC kalloc.o
+             CC pe_serial.o
+             CC init.o
+     LDFILELIST pexpert
+             CC dlil.o
+             CC kern_apfs_reflock.o
+             CC OSRuntimeSupport.o
+            C++ OSSerialize.cpo
+             CC ktrace_background_notify.o
+             CC ledger.o
+            C++ OSSet.cpo
+            C++ OSString.cpo
+             CC lock_group.o
+            C++ OSSymbol.cpo
+             CC lock_mtx.o
+            C++ OSUnserialize.cpo
+             CC lock_ptr.o
+             CC ether_if_module.o
+            C++ OSUnserializeXML.cpo
+             CC lock_rw.o
+             CC ether_inet_pr_module.o
+             CC ether_inet6_pr_module.o
+            C++ OSSerializeBinary.cpo
+             CC lock_ticket.o
+             CC if_loop.o
+             CC if_mib.o
+            C++ OSValueObject.cpo
+             CC locks.o
+             CC if_fake.o
+            C++ priority_queue.cpo
+             CC mach_node.o
+            C++ coreanalytics_shim.cpo
+             CC machine.o
+             CC if_headless.o
+            C++ OSKextLib.cpo
+             CC mk_sp.o
+             CC mkext.o
+             CC multicast_list.o
+             CC mk_timer.o
+             CC OSKextVersion.o
+             CC ndrv.o
+             CC inet_aton.o
+             CC mpsc_queue.o
+             CC inet_ntoa.o
+             CC radix.o
+             CC page_decrypt.o
+             CC inet_ntop.o
+             CC printf.o
+             CC inet_pton.o
+             CC raw_cb.o
+             CC raw_usrreq.o
+             CC scanf.o
+             CC route.o
+             CC uuid.o
+             CC priority.o
+             CC log.o
+             CC processor.o
+             CC log_encode.o
+             CC log_mem.o
+             CC rtsock.o
+             CC recount.o
+             CC log_queue.o
+             CC restartable.o
+             CC netsrc.o
+             CC object.o
+             CC internal.o
+             CC sched_average.o
+             CC ntstat.o
+             CC refcnt.o
+             CC sched_amp.o
+             CC system_event_log.o
+             CC kernel_mach_header.o
+             CC sched_amp_common.o
+             CC adler32.o
+             CC sched_dualq.o
+             CC compress.o
+             CC z_crc32.o
+             CC sched_clutch.o
+             CC deflate.o
+             CC infback.o
+             CC sched_prim.o
+             CC net_perf.o
+             CC inffast.o
+             CC if_ports_used.o
+             CC inflate.o
+             CC if_low_power_mode.o
+             CC inftrees.o
+             CC kpi_interface.o
+             CC trees.o
+             CC sched_traditional.o
+             CC uncompr.o
+             CC zutil.o
+             CC register_crypto.o
+             CC sched_multiq.o
+             CC kpi_protocol.o
+             CC corecrypto_sha2.o
+             CC corecrypto_sha1.o
+             CC kpi_interfacefilter.o
+             CC corecrypto_md5.o
+             CC sfi.o
+             CC net_str_id.o
+             CC corecrypto_des.o
+             CC smr.o
+             CC corecrypto_aes.o
+             CC if_utun.o
+             CC corecrypto_aesxts.o
+             CC corecrypto_rand.o
+             CC stack.o
+             CC corecrypto_rsa.o
+             CC corecrypto_chacha20poly1305.o
+             CC startup.o
+             CC coretrust.o
+             CC if_ipsec.o
+             CC apple_encrypted_archive.o
+             CC sync_sema.o
+             CC interface.o
+             CC amfi.o
+             CC syscall_subr.o
+             CC miniamfi.o
+            C++ miniamfi_entitlements.cpo
+             CC necp.o
+             CC syscall_sw.o
+             CC stack_protector.o
+             CC sysdiagnose.o
+             CC ptrauth_utils.o
+             CC task.o
+            C++ runtime.cpo
+             CC libclosuredata.o
+             CC compression.o
+             CC OSAtomicOperations.o
+             CC OSSpinLock.o
+            C++ OSDebug.cpo
+             CC task_policy.o
+            C++ OSMetaClass.cpo
+            C++ OSObject.cpo
+             CC task_ref.o
+            C++ OSArray.cpo
+             CC test_lock.o
+            C++ OSBoolean.cpo
+             CC test_mpsc_queue.o
+            C++ OSCollection.cpo
+             CC thread.o
+             CC necp_client.o
+            C++ OSCollectionIterator.cpo
+            C++ OSData.cpo
+             CC thread_act.o
+            C++ OSDictionary.cpo
+             CC thread_call.o
+            C++ OSIterator.cpo
+            C++ OSKext.cpo
+             CC thread_group.o
+             CC thread_policy.o
+             CC timer.o
+             CC network_agent.o
+             CC timer_call.o
+             CC turnstile.o
+             CC bloom_filter.o
+             CC nat464_utils.o
+             CC ux_handler.o
+            C++ OSNumber.cpo
+             CC pf.o
+             CC waitq.o
+            C++ OSOrderedSet.cpo
+            C++ OSRuntime.cpo
+             CC work_interval.o
+     LDFILELIST libkern
+             CC workload_config.o
+            C++ bootstrap.cpo
+             CC zalloc.o
+     LDFILELIST libsa
+             CC pf_if.o
+             CC zalloc_bounds.o
+             CC pf_ioctl.o
+             CC bsd_kern.o
+             CC remote_time.o
+             CC memset_s.o
+             CC pf_norm.o
+             CC task_ident.o
+             CC socd_client.o
+             CC iotrace.o
+             CC clock_server.o
+             CC pf_osfp.o
+             CC clock_reply_user.o
+             CC exc_user.o
+             CC pf_pbuf.o
+             CC exc_server.o
+             CC mach_eventlink_server.o
+             CC pf_ruleset.o
+             CC host_priv_server.o
+             CC pf_table.o
+             CC ktrace_background_user.o
+             CC mach_exc_user.o
+             CC mach_exc_server.o
+             CC mach_host_server.o
+             CC iptap.o
+             CC mach_notify_user.o
+             CC pktap.o
+             CC mach_port_server.o
+             CC mach_vm_server.o
+             CC if_llreach.o
+             CC mach_voucher_server.o
+             CC flowhash.o
+             CC flowadv.o
+             CC memory_entry_server.o
+             CC content_filter.o
+             CC resource_notify_user.o
+             CC restartable_server.o
+             CC upl_server.o
+             CC audit_triggers_user.o
+             CC task_access_user.o
+             CC corpse.o
+             CC content_filter_crypto.o
+             CC kern_cdata.o
+             CC packet_mangler.o
+             CC kernel_tests.o
+             CC if_llatbl.o
+             CC nwk_wq.o
+             CC skmem_sysctl.o
+             CC restricted_in_port.o
+             CC ktest.o
+             CC ktest_accessor.o
+             CC classq.o
+             CC ktest_emit.o
+             CC ktest_global.o
+             CC classq_subr.o
+             CC pmap_tests.o
+             CC ptrauth_data_tests.o
+             CC classq_util.o
+             CC bitmap_test.o
+             CC classq_fq_codel.o
+             CC test_thread_call.o
+             CC pktsched.o
+             CC vfp_state_test.o
+             CC telemetry_notification_user.o
+             CC pktsched_fq_codel.o
+             CC bank.o
+             CC atm.o
+             CC pktsched_netem.o
+             CC coalition_notification_user.o
+             CC sysdiagnose_notification_user.o
+             CC vfs_nspace_user.o
+             CC cpu_in_cksum_gen.o
+             CC memory_error_notification_user.o
+             CC in_cksum.o
+             CC processor_server.o
+             CC igmp.o
+             CC processor_set_server.o
+             CC task_server.o
+       GENERATE System.kext/Info.plist
+       GENERATE System.kext/PlugIns/Kasan.kext/Info.plist
+             CC thread_act_server.o
+       GENERATE System.kext/PlugIns/Kcov.kext/Info.plist
+             CC in.o
+       GENERATE System.kext/PlugIns/AppleNMI.kext/Info.plist
+       GENERATE System.kext/PlugIns/ApplePlatformFamily.kext/Info.plist
+       GENERATE System.kext/PlugIns/IONVRAMFamily.kext/Info.plist
+             CC vm32_map_server.o
+       GENERATE System.kext/PlugIns/IOSystemManagement.kext/Info.plist
+       GENERATE System.kext/PlugIns/BSDKernel.kext/Info.plist
+             CC dhcp_options.o
+       GENERATE System.kext/PlugIns/IOKit.kext/Info.plist
+             CC mach_test_upcall_user.o
+       GENERATE System.kext/PlugIns/Libkern.kext/Info.plist
+             CC in_arp.o
+       GENERATE System.kext/PlugIns/Mach.kext/Info.plist
+             CC analytics.o
+       GENERATE System.kext/PlugIns/MACFramework.kext/Info.plist
+       GENERATE System.kext/PlugIns/Unsupported.kext/Info.plist
+             CC bsd_vm.o
+       GENERATE System.kext/PlugIns/Private.kext/Info.plist
+    SYMSETPLIST BSDKernel (arm64)
+             CC in_mcast.o
+    SYMSETPLIST IOKit (arm64)
+    SYMSETPLIST Libkern (arm64)
+    SYMSETPLIST Mach (arm64)
+             CC vm_compressor.o
+    SYMSETPLIST MACFramework (arm64)
+    SYMSETPLIST Unsupported (arm64)
+    SYMSETPLIST Private (arm64)
+    SYMSETPLIST Kasan (arm64)
+    SYMSETPLIST Kcov (arm64)
+             CC in_pcb.o
+             CC vm_compressor_pager.o
+             CC ubsan_minimal.o
+     LDFILELIST san
+             CC in_pcblist.o
+             CC vm_compressor_backing_store.o
+             CC in_proto.o
+             CC in_rmx.o
+             CC in_stat.o
+             CC vm_compressor_algorithms.o
+             CC in_tclass.o
+             CC ip_dummynet.o
+             CC lz4.o
+             CC vm_phantom_cache.o
+             CC ip_icmp.o
+             CC device_vm.o
+             CC ip_id.o
+             CC memory_object.o
+             CC ip_input.o
+             CC ip_output.o
+             CC vm_debug.o
+             CC vm_fault.o
+             CC raw_ip.o
+             CC vm_init.o
+             CC vm_kern.o
+             CC tcp_cache.o
+             CC tcp_input.o
+             CC vm_map.o
+             CC vm_map_store.o
+             CC vm_map_store_ll.o
+             CC vm_map_store_rb.o
+             CC tcp_output.o
+             CC vm_object.o
+             CC tcp_sack.o
+             CC tcp_subr.o
+             CC vm_pageout.o
+             CC tcp_timer.o
+             CC vm_purgeable.o
+             CC tcp_usrreq.o
+             CC vm_resident.o
+             CC tcp_cc.o
+             CC tcp_newreno.o
+             CC vm_shared_region.o
+             CC tcp_cubic.o
+             CC cbrtf.o
+             CC tcp_ledbat.o
+             CC tcp_rledbat.o
+             CC tcp_log.o
+             CC vm_shared_region_pager.o
+             CC tcp_sysctls.o
+             CC tcp_ccdbg.o
+             CC vm_dyld_pager.o
+             CC udp_usrreq.o
+             CC vm_swapfile_pager.o
+             CC vm_tests.o
+             CC vm_user.o
+             CC ip_ecn.o
+             CC vm32_user.o
+             CC ip_encap.o
+             CC iokit_rpc.o
+             CC kpi_ipfilter.o
+             CC device_server.o
+             CC device_init.o
+             CC flow_divert.o
+             CC kext_alloc.o
+             CC mp_proto.o
+             CC mp_pcb.o
+             CC kmod.o
+             CC subrs.o
+             CC mptcp.o
+             CC kperf.o
+             CC action.o
+             CC callstack.o
+             CC mptcp_subr.o
+             CC pet.o
+             CC thread_samplers.o
+             CC task_samplers.o
+             CC meminfo.o
+             CC kptimer.o
+             CC kperf_kpc.o
+             CC kdebug_trigger.o
+             CC mptcp_usrreq.o
+             CC lazy.o
+             CC kpc_thread.o
+             CC mptcp_opt.o
+             CC mptcp_timer.o
+             CC kpc_common.o
+             CC ah_core.o
+             CC ah_input.o
+             CC serial_general.o
+             CC serial_console.o
+             CC ah_output.o
+             CC video_scroll.o
+             CC video_console.o
+             CC telemetry.o
+             CC esp_core.o
+             CC cc_clear.o
+             CC esp_input.o
+             CC cc_cmp_safe.o
+             CC cc_abort.o
+             CC cc_try_abort.o
+             CC ccdrbg_nisthmac.o
+             CC ccdigest_init.o
+             CC ccdigest_update.o
+             CC esp_output.o
+             CC esp_rijndael.o
+             CC cchmac.o
+             CC cchmac_init.o
+             CC cchmac_update.o
+             CC esp_chachapoly.o
+             CC ipsec.o
+             CC cchmac_final.o
+             CC ccdigest_final_64be.o
+             CC dest6.o
+             CC ccsha256_di.o
+             CC ccsha256_initial_state.o
+             CC frag6.o
+             CC ccsha256_K.o
+             CC ccsha256_ltc_compress.o
+             CC icmp6.o
+             CC ccsha256_ltc_di.o
+             CC prng_random.o
+             CC entropy.o
+             CC mc_digests.o
+             CC mc_provider.o
+             CC in6.o
+             CC mc_aes.o
+             CC in6_cga.o
+             CC vm_apple_protect.o
+             CC in6_cksum.o
+             CC ip6_forward.o
+             CC vm_fourk_pager.o
+             CC pmap.o
+             CC in6_ifattach.o
+             CC pmap_cs.o
+             CC ip6_input.o
+             CC pmap_data.o
+             CC ip6_output.o
+             CC pmap_iommu.o
+             CC pmap_misc.o
+             CC pmap_ppl_interface.o
+             CC in6_src.o
+             CC bsd_arm64.o
+             CC machdep_call.o
+             AS WKdmDecompress_16k.o
+             AS WKdmCompress_16k.o
+             CC in6_mcast.o
+             AS WKdmDecompress_4k.o
+             CC in6_pcb.o
+             AS WKdmCompress_4k.o
+             AS WKdmData.o
+             AS lz4_decode_arm64.o
+             CC in6_proto.o
+             AS lz4_encode_arm64.o
+             AS bcopy.o
+             CC in6_rmx.o
+             CC mld6.o
+             AS bzero.o
+             AS caches_asm.o
+             AS data.o
+             CC nd6.o
+             AS locore.o
+             AS iofilter_asm.o
+             AS bcm2837_apple_iommu_queries.o
+             CC nd6_nbr.o
+             AS gxf_exceptions.o
+             AS start.o
+             AS pinst.o
+             AS cswitch.o
+             CC nd6_prproxy.o
+             AS machine_routines_asm.o
+             AS memcmp_zero.o
+             AS strnlen.o
+             CC nd6_rtr.o
+             AS strncmp.o
+             AS platform_tests_asm.o
+             CC nd6_rti.o
+             AS alternate_debugger_asm.o
+             AS sha256_compress_arm64.o
+             CC nd6_send.o
+             CC raw_ip6.o
+     LDFILELIST osfmk
+             CC route6.o
+             CC scope6.o
+             CC udp6_output.o
+             CC udp6_usrreq.o
+             CC ip6_id.o
+             CC key.o
+             CC key_debug.o
+             CC keysock.o
+             CC keydb.o
+             CC multi_layer_pkt_log.o
+             CC entropy_sysctl.o
+             CC audit_session.o
+             CC audit_syscalls.o
+             CC pthread_shims.o
+             CC pthread_kext_static.o
+             CC pthread_priority.o
+             CC pthread_workqueue.o
+             CC bsd_init.o
+       GENERATE init_sysent.c from bsd.syscalls.master
+             CC kdebug_common.o
+             CC kdebug_triage.o
+             CC kdebug.o
+             CC kern_acct.o
+             CC kern_aio.o
+             CC kern_authorization.o
+             CC kern_backtrace.o
+             CC kern_clock.o
+             CC kern_core.o
+             CC kern_credential.o
+             CC kern_crossarch.o
+             CC kern_cs.o
+             CC kern_debug.o
+             CC kern_symfile.o
+             CC kern_descrip.o
+             CC kern_guarded.o
+             CC kern_minimac.o
+             CC kern_event.o
+             CC kern_control.o
+             CC kern_exec.o
+             CC kern_exit.o
+             CC kern_ktrace.o
+             CC kern_lockf.o
+             CC kern_fork.o
+             CC kern_asl.o
+             CC kern_malloc.o
+             CC kern_mman.o
+             CC kern_persona.o
+             CC kern_physio.o
+             CC kern_priv.o
+             CC kern_proc.o
+             CC kern_prot.o
+             CC kern_resource.o
+             CC kern_shutdown.o
+             CC kern_sig.o
+             CC kern_subr.o
+             CC kern_synch.o
+             CC kern_sysctl.o
+             CC kern_newsysctl.o
+             CC kern_memorystatus.o
+             CC kern_memorystatus_freeze.o
+             CC kern_memorystatus_notify.o
+             CC kern_memorystatus_policy.o
+             CC kern_mib.o
+             CC kpi_mbuf.o
+             CC kern_sfi.o
+             CC kern_time.o
+             CC kern_trustcache.o
+             CC kern_codesigning.o
+             CC ppl.o
+             CC xnu.o
+             CC kern_xxx.o
+             CC mach_process.o
+             CC mcache.o
+             CC stackshot.o
+             CC subr_log.o
+             CC subr_log_stream.o
+             CC subr_prf.o
+             CC subr_sbuf.o
+             CC subr_xxx.o
+             CC counter_test.o
+             CC sys_eventlink.o
+             CC sys_generic.o
+             CC sys_pipe.o
+             CC sys_record_event.o
+             CC sys_socket.o
+             CC sys_domain.o
+             CC sys_coalition.o
+             CC sys_persona.o
+             CC sys_ulock.o
+             CC sys_work_interval.o
+       GENERATE syscalls.c from bsd.syscalls.master
+             CC tty.o
+             CC tty_compat.o
+             CC tty_conf.o
+             CC tty_dev.o
+             CC tty_ptmx.o
+             CC tty_pty.o
+             CC tty_subr.o
+             CC tty_tty.o
+             CC ubc_subr.o
+             CC uipc_domain.o
+             CC uipc_mbuf.o
+             CC uipc_mbuf2.o
+             CC uipc_proto.o
+             CC uipc_socket.o
+             CC uipc_socket2.o
+             CC uipc_syscalls.o
+             CC uipc_usrreq.o
+             CC vsock_domain.o
+             CC sysv_ipc.o
+             CC sysv_shm.o
+             CC sysv_sem.o
+             CC sysv_msg.o
+             CC mach_fat.o
+             CC mach_loader.o
+             CC posix_sem.o
+             CC posix_shm.o
+             CC qsort.o
+             CC kpi_socket.o
+             CC kpi_socketfilter.o
+             CC proc_info.o
+             CC process_policy.o
+             CC kern_overrides.o
+             CC socket_info.o
+             CC subr_eventhandler.o
+             CC sys_reason.o
+             CC sys_recount.o
+             CC tracker.o
+             CC socket_flows.o
+             CC hvg_sysctl.o
+             CC vnode_pager.o
+             CC vm_unix.o
+             CC dp_backing_file.o
+             CC vm_compressor_backing_file.o
+             CC kern_ecc.o
+             CC kern_ntptime.o
+             CC ux_exception.o
+             CC param.o
+             CC ioconf.o
+             CC imageboot.o
+             CC kperfbsd.o
+             CC kern_kpc.o
+             CC proc_uuid_policy.o
+             CC profile_runtime_data.o
+             CC bind_subr.o
+             CC bind_vfsops.o
+             CC bind_vnops.o
+             CC bsd_tests.o
+             CC copyio_tests.o
+             CC pmap_test_sysctl.o
+             CC ptrauth_data_tests_sysctl.o
+             CC stack_chk_tests_sysctl.o
+             CC readonly_proc_tests_sysctl.o
+             CC skywalk_stubs.o
+             CC netns.o
+             CC protons.o
+             CC flowidns.o
+             CC skywalk.o
+             CC skywalk_proc_info.o
+             CC skywalk_sysctl.o
+             CC channel.o
+             CC channel_kern.o
+             CC channel_ring.o
+             CC kern_channel_event.o
+             CC channel_syscalls.o
+             CC cuckoo_hashtable.o
+             CC cuckoo_hashtable_test.o
+             CC net_filter_event.o
+             CC skmem.o
+             CC skmem_arena.o
+             CC skmem_cache.o
+             CC skmem_region.o
+             CC skmem_test.o
+             CC nexus.o
+             CC nexus_adapter.o
+             CC nexus_ioctl.o
+             CC nexus_kern.o
+             CC nexus_mbq.o
+             CC nexus_pktq.o
+             CC nexus_syscalls.o
+             CC nexus_traffic_rule.o
+             CC nx_flowswitch.o
+             CC fsw.o
+             CC fsw_vp.o
+             CC fsw_dp.o
+             CC fsw_ip.o
+             CC fsw_ip_frag.o
+             CC fsw_cellular.o
+             CC fsw_ethernet.o
+             CC fsw_flow.o
+             CC fsw_netagent.o
+             CC fsw_classq.o
+             CC fsw_qos.o
+             CC flow.o
+             CC flow_classifier.o
+             CC flow_entry.o
+             CC flow_manager.o
+             CC flow_namespace.o
+             CC flow_owner.o
+             CC flow_route.o
+             CC flow_stats.o
+             CC flow_track.o
+             CC flow_agg.o
+             CC nx_monitor.o
+             CC nx_netif.o
+             CC nx_netif_compat.o
+             CC nx_netif_host.o
+             CC nx_netif_mit.o
+             CC nx_netif_netagent.o
+             CC nx_netif_filter.o
+             CC nx_netif_filter_compat.o
+             CC nx_netif_filter_native.o
+             CC nx_netif_filter_vp.o
+             CC nx_netif_flow.o
+             CC nx_netif_vp.o
+             CC nx_netif_util.o
+             CC nx_netif_poll.o
+             CC nx_netif_gso.o
+             CC nx_netif_llink.o
+             CC nx_user_pipe.o
+             CC nx_kernel_pipe.o
+             CC nx_kpipe_loopback.o
+             CC packet_copy.o
+             CC packet_kern.o
+             CC pbufpool.o
+             CC pbufpool_kern.o
+             CC cpu_copy_in_cksum_gen.o
+             CC NabuCaTraceBridge.o
+             CC conf.o
+             CC cons.o
+             CC km.o
+             CC kern_machdep.o
+             CC stubs.o
+             CC systemcalls.o
+             CC sysctl.o
+             CC unix_signal.o
+             CC ctrr_test_sysctl.o
+             CC dtrace_isa.o
+             CC dtrace_subr_arm.o
+             CC fbt_arm.o
+             CC fasttrap_isa.o
+             CC disassembler.o
+             CC sdt_arm.o
+             CC bsd_stubs.o
+             CC nabu_root.o
+             CC NabuButtons.o
+             CC nabu_native_apfs.o
+             CC nfs_syscalls.o
+             CC nfs_gss.o
+             CC nfs_serv.o
+             CC nfs_socket.o
+             CC nfs_srvcache.o
+             CC nfs_subs.o
+             CC nfs_upcall.o
+             CC gss_krb5_mech.o
+             CC ccrypto.o
+             CC netboot.o
+             CC dtrace.o
+             CC lockprof.o
+             CC lockstat.o
+             CC dtrace_ptss.o
+             CC dtrace_subr.o
+             CC dtrace_glue.o
+             CC dtrace_xoroshiro128_plus.o
+             CC blist.o
+             CC fbt.o
+             CC fbt_blacklist.o
+             CC sdt.o
+             CC sdt_subr.o
+             CC systrace.o
+             CC profile_prvd.o
+             CC fasttrap.o
+       GENERATE systrace_args.c from bsd.syscalls.master
+             CC init_sysent.o
+             CC syscalls.o
+             AS cpu_in_cksum.o
+             AS cpu_copy_in_cksum.o
+             AS cpu_memcmp_mask.o
+             CC systrace_args.o
+     LDFILELIST bsd
+             CC lastkerneldataconst.o
+             CC lastkernelconstructor.o
+             CC nonlto.o
+             CC version.o
+             LD mach.development.bcm2837.unstripped
+Undefined symbols for architecture arm64:
+  "_nabu_backlight_get_brightness", referenced from:
+      IOMobileFramebufferUserClient::externalMethod(unsigned int, IOExternalMethodArguments*, IOExternalMethodDispatch*, OSObject*, void*) in MiniIOMobileFramebuffer.cpo
+  "_nabu_backlight_set_brightness", referenced from:
+      IOMobileFramebufferUserClient::externalMethod(unsigned int, IOExternalMethodArguments*, IOExternalMethodDispatch*, OSObject*, void*) in MiniIOMobileFramebuffer.cpo
+ld: symbol(s) not found for architecture arm64
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+make[3]: *** [/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/BUILD/obj/DEVELOPMENT_ARM64_BCM2837//mach.development.bcm2837.unstripped] Error 1
+make[3]: Target `do_build_all' not remade because of errors.
+make[3]: Target `do_build_all' not remade because of errors.
+make[2]: *** [build_all] Error 2
+make[1]: *** [build_all_bootstrap_DEVELOPMENT^ARM64^BCM2837] Error 2
+make[1]: Target `all' not remade because of errors.
+make: *** [all] Error 2
+make: Target `default' not remade because of errors.
++ BUILD_EXIT=2
++ set -e
++ export BUILD_EXIT PROJECT_ROOT
++ python3 -
+{"purpose": "HakiOS 8796 host compilation reference; not a nabu device image", "build_exit_code": 2, "device_boot_validated": false, "kernels": [], "iig": {"developer_dir": "/Applications/Xcode_16.4.app/Contents/Developer", "probes": [{"command": ["/usr/bin/xcrun", "--find", "iig"], "exit_code": 0, "stdout": "/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/iig\n", "stderr": ""}], "tool_info": [{"argument": "--help", "exit_code": 0, "stdout": "usage: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/iig --def <def input file> --header <header output file> --impl <implementation output file> [--edits <sed edits output file>] [--log <log file>] [--framework-name <name>] [--deployment-target <deployment target>] -- <clang args>\n", "stderr": ""}, {"argument": "--version", "exit_code": 0, "stdout": "DriverKit-427.100.5\n", "stderr": ""}], "mode": "native-xcode", "selected_path": "/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/iig", "selected_sha256": "ae3554f474b279a219adf59ab6780601aeb6873854cdf43d65fbd3b01e952e0d"}, "project_patches": [{"path": "patches/8796/pmap-nonmonitor-queries.patch", "sha256": "3d5f5fb5976b55fba9461ae5d05efa5c1e0d1d2592a5661a0c1043ba3d3dbbb8"}, {"path": "patches/8796/bcm2837-apple-iommu-query-returns.patch", "sha256": "7fea4ea21697c3041d48df1833d57c0384cf78e142d531d010845c95cb1b1571"}, {"path": "patches/8796/bcm2837-bootstrap-capacity.patch", "sha256": "bf863793f291545ba4c15e3c22ea36449e8d0a67def179cea04e578ea2cce4ad"}, {"path": "patches/8796/generic-smp-diagnostics.patch", "sha256": "891afc1d2f6da8f1e5150a2e837a536e45622eeddd850f5b4fe8840723068434"}, {"path": "patches/8796/loader-return-diagnostics.patch", "sha256": "9e40b7907a7cc07d28154124859c72ef2d97132a0cb66d7288a2498fd84b02ff"}, {"path": "patches/8796/nabu-log-capture.patch", "sha256": "5005257b5a20d66ca23916d019fdd83759beeca13b487b94027c2e4d1476783a"}, {"path": "patches/8796/nabu-panic-early-log.patch", "sha256": "6f83eb6cf556e1c47cceb779dc99b85bb9b1ac3c8075e95adf70cb6bb0fc1a6f"}, {"path": "patches/8796/nabu-native-display.patch", "sha256": "19b4a62b03f9416da616ce3bc65abad4a12b6cee2e4848335c7eb0068dc54d16"}, {"path": "patches/8796/nabu-display-power.patch", "sha256": "61414cf286d1d7e02f2abde2b836552de32787d7fdba4ea0228eaa5070e13e5e"}, {"path": "patches/8796/nabu-export-contract.patch", "sha256": "7a8a23ba827744b70618a95c7d8f8c99de67105e838d43463a227e0433a5182d"}, {"path": "patches/8796/miniamfi-csops-xml.patch", "sha256": "b5c3299851c58516494b054b024dfc74af08bf5dd5b06439c12744af0bee2634"}, {"path": "patches/8796/nabu-wifi-control-state.patch", "sha256": "c9b16dbd92d739c435f58488a1020f2dc6ff953dfec7887413492675979dad76"}, {"path": "patches/8796/nabu-wifi-station-lifecycle.patch", "sha256": "ba2105a60f05081e5910e627199b6d9d29688f938e30a9c9580ff04fdaedefed"}], "export_contract": {"schema_version": 1, "contract": "20F66-37-v1", "status": "passed", "excluded_count": 24, "source_files_checked": {"xnu-8796": 3760, "hakios-8796-reference": 552, "prepared_tree": 4014}, "evidence_mode": "tracked-locked-snapshot", "generated_file": {"path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/config/Private.arm64.nabu.exports", "bytes": 2859, "sha256": "92246e791b629798b7a6ec0c99d16907bacb087f2397d36a5a1145d88921cef2"}, "receipt": {"path": "/Users/runner/work/xiaomi-pad5-nabu-ipad-os/xiaomi-pad5-nabu-ipad-os/build/xnu8796-reference/tree/config/nabu-export-contract.receipt.json", "bytes": 1972, "sha256": "b3427cc92a6df8c8fe1774d8e01f6b87979dfe094166052bf86414dd06806b58"}, "candidate_check": null, "native_export_check_required": true, "abi_qualified": false, "device_execution_performed": false}}
+No linked Mach-O kernel was produced
