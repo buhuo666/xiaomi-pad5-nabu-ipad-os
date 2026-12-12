@@ -1,17 +1,25 @@
-# 发布边界 / Publication boundary
+# 公开仓库发布规范 / Publishing Policy
 
-发布内容是源码、补丁、合成测试和经整理的技术说明。Apple专有系统/固件、SDK、第三方厂商固件及本机校准不在Git、Release或Actions输出中提供。原始系统材料与设备恢复备份保留在开发者私有目录，不因整理开源仓库而销毁。
+本仓库坚持开源合规原则，明确区分**可公开的原创/开源研究代码**与**严禁提交的专有/敏感材料**。
 
-Published material consists of source, patches, synthetic tests and curated notes. Proprietary Apple system/firmware, SDKs, vendor firmware and device calibration are not distributed through Git, Releases or Actions. Local system inputs and recovery backups remain private and are not destroyed by publication cleanup.
+---
 
-清理包括当前树和历史引用；旧分析分支曾含ELF、动态库压缩包、EFI与测试资产归档，仅删除最新树不足以清理可达历史。历史备份留本地，公开引用需清除这些路径。旧Actions构建产物亦需清理，后续CI只运行无固件主机检查。
+## 允许发布的内容
 
-Cleanup covers both the current tree and reachable history. Older analysis branches contained ELF files, compressed libraries, EFI output and asset archives; deleting only the latest tree is insufficient. History backups remain local while public refs are sanitized. Old Actions payloads are also cleaned; future CI runs firmware-free host checks only.
+- 原创的内核、驱动、平台适配与用户态兼容层源码及补丁
+- 构建脚本、自动化工具、主机侧单元测试与离线回归测试
+- 中英双语技术文档、架构说明、排错笔记与实机验证总结
+- 合法开源上游项目的引用、补丁与完整许可证声明（见 [`THIRD_PARTY.md`](../THIRD_PARTY.md)）
 
-GitHub缓存、已下载副本、fork及服务端不可见引用不由本项目控制，不能声称历史文件从整个互联网消失。需要处理缓存时按GitHub官方敏感数据移除流程联系支持。
+## 严禁提交的内容
 
-GitHub caches, downloaded copies, forks and hidden server refs are outside this project's control. Cleanup is not proof that every historical copy vanished from the internet. Cached references may require GitHub support under its documented removal process.
+- **Apple 专有文件**：IPSW / DMG、kernelcache、dyld shared cache、系统框架/应用二进制、Xcode / iPhoneOS SDK
+- **硬件与厂商固件**：Wi-Fi / GPU / Modem / 传感器专有固件、成品 DeviceTree / ADT、设备出厂校准分区
+- **DRM 相关内容**：任何 FairPlay DRM 密钥提取、解密工具或解密后的应用二进制
+- **个人与敏感信息**：Apple ID、密码、Token、P12 私钥、设备序列号 / UDID / MAC 地址、配对记录、原始设备日志转储
 
-Apple开源XNU/HID的许可证、接口和补丁与固件不同，合法源码保留原APSL/BSD等声明。自写LLVM IR生成的测试数组有源码来源清单；不允许借C数组、Base64或压缩方式隐藏专有内容。
+提交代码或 PR 前，请务必运行：
 
-Open-source XNU/HID licenses, interfaces and patches are distinct from firmware and retain their original terms. Authored LLVM IR test arrays have a source manifest. C arrays, Base64 and compression must not be used to hide proprietary content.
+```bash
+python3 scripts/audit_public_tree.py
+```
