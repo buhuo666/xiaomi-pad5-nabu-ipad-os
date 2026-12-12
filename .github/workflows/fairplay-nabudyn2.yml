@@ -5,6 +5,7 @@ on:
     branches: [fairplay-nabudyn2]
     paths:
       - 'patches/**'
+      - 'configs/**'
       - 'tools/**'
       - 'userland/**'
       - '.github/workflows/fairplay-nabudyn2.yml'
