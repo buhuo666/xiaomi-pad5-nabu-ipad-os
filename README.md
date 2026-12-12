@@ -19,7 +19,7 @@
 
 本项目探索在 **小米平板 5（`nabu`，Qualcomm SM8150 / Snapdragon 860 + Adreno 640）** 上移植并运行 XNU 内核、原生硬件驱动以及 iPadOS 16.5（20F66）用户态环境。
 
-> **声明**：本仓库仅用于开源技术研究与交流，提供源码、补丁、构建工具与测试脚本，**不包含** Apple IPSW/DMG、固件、SDK、密钥/凭据或可直接刷入的完整系统镜像，也不包含任何 FairPlay DRM 解密代码。本项目为独立社区研究，与 Apple、小米及 Qualcomm 无隶属关系。
+> **声明**：本仓库仅用于开源技术研究与交流，提供源码、补丁、构建工具与测试文档，**不包含** Apple IPSW/DMG、固件、SDK、Apple 私钥/账号凭据、可直接刷入的完整系统镜像或任何可复制的 FairPlay 密钥材料；FairPlay 相关仅为研究性页面解密补丁与流程记录，需自行合法取得凭据，且不作为默认功能启用。本项目为独立社区研究，与 Apple、小米及 Qualcomm 无隶属关系。
 
 ---
 
@@ -33,11 +33,25 @@
 | **Wi-Fi（2.4GHz & 5GHz）** | ✅ 正常 | 2.4GHz 与 **5GHz** 均已正常工作（原生扫描、关联、DHCP、DNS 与 HTTPS 访问） |
 | **USB 与数据持久化** | ✅ 正常 | APFS 系统卷/数据卷持久化挂载、USB 设备识别与 AFC 文件传输 |
 | **Apple ID / iCloud** | ✅ 正常 | 支持原生设置登录 iCloud、非 ADP iCloud 同步及独立 APNs 推送（落盘后脱离虚拟机独立运行） |
-| **App Store** | ✅ 基础可用 | 支持账号登录与目录浏览（不含 FairPlay DRM 加密应用解密） |
+| **App Store** | ✅ 基础可用 / 🚧 FairPlay 研究 | 账号登录与目录浏览正常；FairPlay 页面解密补丁与凭据导入链路已在实验分支验证，未并入默认配置 |
 | **常用应用** | ✅ 正常 | Safari 网页浏览、B 站首页与全屏视频播放正常 |
 | **120Hz 稳帧与低延迟** | 🚧 进行中 | 轻载可达 120 FPS，重载帧率与触控到显示延迟仍在持续优化 |
 | **2FA 受信任设备验证码** | 🚧 进行中 | 已支持收到登录授权弹窗，`akd` 客户端 hook 已就绪，6 位验证码生成算法适配中 |
 | **相机 ISP** | 🚧 实验中 | 原生传感器与 ISP 管线仍在研究中 |
+
+---
+
+## FairPlay 与 arm64e 凭据迁移（2026-12）
+
+实验分支 `fairplay-pager` 完成了内核态 FairPlay page pager 与 arm64e → arm64 凭据迁移的可行性验证。**默认配置不启用**，仓库不包含任何账号、凭据或密钥材料。
+
+- **内核补丁**：`patches/8796/nabu-fairplay-pager.patch`（`xnu-8796.121.2`），提供 `/dev/hakios_fp`、`text_crypter_create` hook、每 4 KiB 页 32 字节记录表，以及 `vm_apple_protect.c` 的致命页处理（SIGBUS 而非无限重试）。CI workflow 为 `.github/workflows/fairplay-pager.yml`，产物 `mach.development.bcm2837`（17,278,272 B，SHA-256 `a7d9a25e…`）。
+- **用户态**：`userland/fpdec/redwood_fpdec.c`（Wave 43），支持内核注册（`--kernel-register`）与离线回退（`--import` / `--bundle`）。
+- **凭据链**：设备 e2e 生成 212 B kbsync → VM Music 4-HWBP 替换 → 服务器返回 divbag/keybag → **同一 e2e 会话内**导入 → typed SIDB → probe → 16 B `credential.bin` → `--bundle` 使 `cryptid 1→0`。
+- **arm64e → arm64（重点）**：参考设备是 arm64e（带 PAC），nabu 是 arm64（无 PAC）。迁移的是**数据**（`SC Info`/SIDB、`credential.bin`、divbag、keybag），不是代码；真正需要 arm64 版本的是 `fairplayd`、`CoreFP.framework`、probe 与 `nabu_fpdec`。selector 为 `<DSID 低 32 位>:000000NN`，本次命中的是 key index **8**（SIDB `root=8`、`records=7`、2606 B），probe 必须枚举 1–8；导入若离开 kbsync 抓包会话会报 `-42052`。
+- **详细文档**：[内核构建记录](docs/fairplay/KERNEL-BUILD-20261212.md) · [arm64e 凭据迁移说明](docs/fairplay/ARM64E-CREDENTIAL-TO-ARM64.md) · [凭据链实测结果](docs/fairplay/RESULTS-20261212-credential.md)。
+
+> 上述内核产物是 host compilation reference，**不是启动包**；启动包由独立流程组装。仓库不提供、也不会请求任何 Apple 账号凭据。
 
 ---
 
