@@ -33,6 +33,10 @@ jobs:
         run: |
           set -o pipefail
           if ! bash tools/build_8796_reference.sh 2>&1 | tee log/ci/build-8796-full.log; then
+            if [ -f src/hakios-8796/xnu-deps/exporthdrs.log ]; then
+              echo "=== exporthdrs.log tail ==="
+              tail -n 60 src/hakios-8796/xnu-deps/exporthdrs.log
+            fi
             tail -n 40 log/ci/build-8796-full.log | while IFS= read -r line; do
               echo "::error::$line"
             done
