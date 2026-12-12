@@ -3013,9 +3013,8 @@ index b5a79a0..cb888ea 100644
  		bsd_init_kprintf("calling devfs_kernel_mount\n");
  		devfs_kernel_mount(mounthere);
  		hakios_version_init();         /* kern.hakios.version, and the version in the boot log */
--		hakios_input_init();           /* /dev/hakios-touch */
-+		hakios_input_init();
-+		hakios_fairplay_init();       /* /dev/hakios_fp: in-kernel FairPlay pager */           /* /dev/hakios-touch */
+ 		hakios_input_init();           /* /dev/hakios-touch */
++		hakios_fairplay_init();       /* /dev/hakios_fp: in-kernel FairPlay pager */
  		hakios_audio_init();           /* /dev/hakios-audio */
  		hakios_virtio_blk_init();      /* /dev/rvblk0, a disk image of the host (QEMU) */
  		hakios_sparse_init();          /* /dev/rsp0, part of an image too big to hold */
