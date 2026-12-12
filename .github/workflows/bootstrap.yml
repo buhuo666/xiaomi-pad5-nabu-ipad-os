@@ -1,0 +1,200 @@
+name: nabu16 - 8796 macOS compilation
+
+on:
+  push:
+    branches: [nabu16-bootstrap]
+    paths:
+      - '.github/workflows/bootstrap.yml'
+      - 'tools/**'
+      - 'configs/**'
+      - 'patches/8796/**'
+      - 'patches/darwinboot/**'
+      - 'patches/nabu-storage/**'
+      - 'patches/nabu-input/**'
+      - 'patches/nabu-display/**'
+      - 'patches/nabu-wireless/**'
+      - 'patches/nabu-audio/**'
+      - 'patches/nabu-gpu/**'
+      - 'patches/nabu-ath10k/**'
+      - 'patches/nabu-apfs/**'
+      - 'patches/nabu-userland/**'
+      - 'userland/nabu/**'
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'macOS host pool (both use Xcode 16.4 and target arm64)'
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-15-intel
+
+permissions:
+  contents: read
+
+jobs:
+  wireless-protocol:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install protocol test compiler
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y clang-18
+      - name: Replay WLFW, DIAG framing and production GLINK with sanitizers
+        run: |
+          python3 tools/fetch_sources.py --only ArmSmmu4K-nabu hakios-8796-reference --report log/ci/nabu-smmu-source.json
+          python3 tools/check_nabu_modem_power.py --output log/ci/nabu-modem-power
+          python3 tools/check_nabu_adsp.py --output log/ci/nabu-adsp
+          python3 tools/check_nabu_adsp_glink.py --output log/ci/nabu-adsp-glink
+          python3 tools/check_nabu_adsp_slim.py --output log/ci/nabu-adsp-slim
+          python3 tools/check_nabu_tavil.py --output log/ci/nabu-tavil
+          python3 tools/check_nabu_audio_capture.py --output log/ci/nabu-audio-capture
+          python3 tools/check_nabu_amp_i2c.py --output log/ci/nabu-amp-i2c
+          python3 tools/check_nabu_cs35l41.py --output log/ci/nabu-cs35l41
+          python3 tools/check_nabu_cs35l41_run.py --output log/ci/nabu-cs35l41-run
+          python3 tools/check_nabu_afe_tdm.py --output log/ci/nabu-afe-tdm
+          python3 tools/check_nabu_asm_playback.py --output log/ci/nabu-asm-playback
+          python3 tools/check_nabu_wireless_start.py --output log/ci/nabu-wireless-start
+          python3 tools/check_nabu_wlan_config.py --output log/ci/nabu-wlan-config
+          python3 tools/check_nabu_wlan_dma.py --output log/ci/nabu-wlan-dma
+          python3 tools/check_nabu_wlan_fault.py --output log/ci/nabu-wlan-fault
+          python3 tools/check_nabu_htc.py --output log/ci/nabu-htc
+          python3 tools/check_nabu_wlan_runtime.py --output log/ci/nabu-wlan-runtime
+          python3 tools/check_nabu_wlfw.py --output log/ci/nabu-wlfw
+          python3 tools/check_nabu_diag_frames.py --output log/ci/nabu-diag-frames
+          python3 tools/check_nabu_glink.py --output log/ci/nabu-glink
+          python3 tools/check_nabu_ath10k_qrtr.py --output log/ci/nabu-ath10k-qrtr
+          python3 tools/check_nabu_ath10k_glink.py --output log/ci/nabu-ath10k-glink
+          python3 tools/check_nabu_ath10k_runtime.py --output log/ci/nabu-ath10k-runtime
+          python3 tools/check_nabu_bluetooth_boot_rx.py --output log/ci/nabu-bluetooth-boot-rx
+          python3 tools/check_nabu_bluetooth_baud.py --output log/ci/nabu-bluetooth-baud
+          python3 tools/check_nabu_bluetooth_native.py --output log/ci/nabu-bluetooth-native
+          python3 tools/check_nabu_wifi_service.py --output log/ci/nabu-wifi-service
+          python3 tools/check_nabu_wifi_station.py --output log/ci/nabu-wifi-station
+          python3 tools/check_nabu_wifi_security.py --output log/ci/nabu-wifi-security
+      - name: Retain wireless protocol results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wireless-protocol-${{ github.run_number }}
+          path: log/ci/nabu-*/
+          retention-days: 14
+          if-no-files-found: warn
+  ath10k-backend:
+    runs-on: ${{ inputs.runner || 'macos-15' }}
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Compile and relocatable-link the pinned Nabu ath10k backend
+        run: |
+          python3 tools/build_nabu_ath10k.py --reference build/nabu-ath10k/reference \
+            --nabu-platform --proxy '' --log log/ci/nabu-ath10k \
+            --linker "$(xcrun --find ld)"
+          test -f artifacts/nabu-ath10k/ath10k.o
+      - name: Replay the ready-only registration handoff
+        run: python3 tools/check_nabu_ath10k_handoff.py --source build/nabu-ath10k/native-association-v134-r1/linux/ath10k/qmi.c --output log/ci/nabu-ath10k-handoff
+      - name: Validate selected WPA2 backend security
+        run: python3 tools/check_nabu_wifi_security.py --backend-only --backend-source build/nabu-ath10k/native-association-v134-r1/reference/wifi/lx/src/lx_80211.c --output log/ci/nabu-wifi-security-backend
+      - name: Replay station startup rollback
+        run: python3 tools/check_nabu_ath10k_station.py --source build/nabu-ath10k/native-association-v134-r1/reference/wifi/lx/src/lx_80211.c --output log/ci/nabu-ath10k-station
+      - name: Retain the combined backend and build evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nabu-ath10k-${{ github.run_number }}
+          path: |
+            artifacts/nabu-ath10k/
+            log/ci/nabu-ath10k*/
+            log/ci/nabu-wifi-security-backend/
+          retention-days: 14
+          if-no-files-found: warn
+  xnu8796-reference:
+    runs-on: ${{ inputs.runner || 'macos-15' }}
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Record build host
+        run: |
+          mkdir -p log/ci
+          {
+            sw_vers
+            xcodebuild -version
+            xcrun clang --version
+            python3 --version
+          } > log/ci/host.txt
+          cat log/ci/host.txt
+      - name: Check and compile the explicit SpringBoard UI compatibility library
+        run: |
+          python3 tools/check_nabu_setup_compat.py --output log/ci/nabu-setup-compat
+          python3 tools/build_nabu_setup_compat.py --output artifacts/nabu-setup-compat
+          cp log/ci/nabu-setup-compat/report.json artifacts/nabu-setup-compat/host-check.json
+      - name: Compile 8796 reference
+        run: bash tools/build_8796_reference.sh
+      - name: Compile the APFS Data block device
+        run: python3 tools/build_nabu_data_block.py --tree build/xnu8796-reference/tree --output artifacts/nabu-data-block
+      - name: Compile the Nabu ath10k native bridge and existing device services
+        run: |
+          python3 tools/fetch_sources.py --only NativeAES ArmSmmu4K-nabu --report log/ci/nabu-native-source.json
+          python3 tools/build_nabu_aes.py --data-build artifacts/nabu-data-block \
+            --output artifacts/nabu-wireless-objects --power --native-usb --wireless --ath10k --return-trace --gpu
+      - name: Compile A640 system Metal factory transport for 20F66
+        run: |
+          python3 tools/check_nabu_frame_trace.py --output log/ci/nabu-frame-trace
+          python3 tools/check_nabu_frame_trace_analysis.py
+          python3 tools/check_nabu_dpu_inactive_layer_clear.py --output log/ci/nabu-dpu-inactive-layer-clear
+          python3 tools/check_nabu_a640_timestamps.py --output log/ci/nabu-a640-timestamps
+          python3 tools/check_nabu_gpu_clear.py --output log/ci/nabu-gpu-clear
+          python3 tools/check_nabu_gpu_client_slots.py --output log/ci/nabu-gpu-client-slots
+          python3 tools/build_nabu_gpu.py --system-metal --compile-command artifacts/nabu-wireless-objects/compile-command.json --output artifacts/nabu-gpu
+      - name: Compile Nabu native speaker audio provider
+        run: python3 tools/build_nabu_audio_plugin.py --output artifacts/nabu-audio-plugin
+      - name: Verify linked kernel against the selected export contract
+        if: always() && hashFiles('artifacts/8796-reference/mach.development.bcm2837.unstripped') != ''
+        run: python3 tools/check_nabu_export_contract.py --tree build/xnu8796-reference/tree --verify-generated --candidate artifacts/8796-reference/mach.development.bcm2837.unstripped --output log/ci/nabu-export-contract-linked.json
+      - name: Analyze original and candidate interfaces with native LLDB
+        if: always() && hashFiles('artifacts/8796-reference/mach.development.bcm2837.unstripped') != ''
+        run: bash tools/analyze_20f66_ci.sh
+      - name: Verify compiled SMP and bootstrap capacity
+        if: always() && hashFiles('artifacts/8796-reference/mach.development.bcm2837.unstripped') != ''
+        run: python3 tools/check_capacity_kernel.py --tree build/xnu8796-reference/tree --candidate artifacts/8796-reference/mach.development.bcm2837.unstripped --output log/ci/capacity-native
+      - name: Verify return diagnostics with native LLDB
+        if: always() && hashFiles('artifacts/8796-reference/mach.development.bcm2837.unstripped') != ''
+        run: python3 tools/check_return_diagnostics.py --tree build/xnu8796-reference/tree --candidate artifacts/8796-reference/mach.development.bcm2837.unstripped --output log/ci/return-diagnostics-native
+      - name: Verify native storage policies and compiled probe
+        if: always() && hashFiles('artifacts/8796-reference/mach.development.bcm2837.unstripped') != ''
+        run: python3 tools/check_nabu_storage.py --tree build/xnu8796-reference/tree --candidate artifacts/8796-reference/mach.development.bcm2837.unstripped --output log/ci/nabu-storage/native
+      - name: Verify native display geometry and compiled consumers
+        if: always() && hashFiles('artifacts/8796-reference/mach.development.bcm2837.unstripped') != ''
+        run: python3 tools/check_nabu_display.py --tree build/xnu8796-reference/tree --candidate artifacts/8796-reference/mach.development.bcm2837.unstripped --output log/ci/nabu-display-native
+      - name: Retain build logs and source-built kernel
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: xnu8796-reference-${{ github.run_number }}
+          path: |
+            log/ci/
+            artifacts/8796-reference/
+            artifacts/nabu-userland/
+            artifacts/nabu-setup-compat/
+            artifacts/nabu-input-bridge/
+            artifacts/nabu-data-block/
+            artifacts/nabu-wireless-objects/
+            artifacts/nabu-gpu/
+            artifacts/nabu-audio-plugin/
+            src/hakios-8796/xnu-deps/*build.log
+            src/hakios-8796/xnu-deps/exporthdrs.log
+          retention-days: 14
+          if-no-files-found: warn
