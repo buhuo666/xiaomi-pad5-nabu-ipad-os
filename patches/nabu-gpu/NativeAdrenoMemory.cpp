@@ -492,6 +492,16 @@ IOReturn NativeAdrenoMemory::allocate(size_t bytes,unsigned bits,bool contiguous
     if(bytes>budget) {
         return kIOReturnNoResources;
     }
+    if(pooled && write_combined) {
+        static int wbOff = -1;
+        if(wbOff < 0) {
+            int val = 1;
+            wbOff = (PE_parse_boot_argn("nabu-gpu-wb", &val, sizeof(val)) && val == 0) ? 1 : 0;
+        }
+        if(wbOff == 0) {
+            write_combined = false;
+        }
+    }
     const NativeAdrenoMemorySource source=pooled?NativeAdrenoMemorySource::UserOwned:NativeAdrenoMemorySource::KernelOwned;
     cpu_cache_mode_=write_combined?NativeAdrenoCpuCacheMode::NormalUncached:NativeAdrenoCpuCacheMode::Cached;
     storage_.diagnostic_source=source;
