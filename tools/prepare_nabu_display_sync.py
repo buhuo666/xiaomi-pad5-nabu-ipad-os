@@ -214,8 +214,20 @@ IOMobileFramebuffer::start(IOService * provider)''')
     if 'nabu_dpu_power_changed' not in text:
         text = replace(text, 'extern "C" vm_offset_t ml_io_map',
             'extern "C" void nabu_dpu_power_changed(bool on);\nextern "C" vm_offset_t ml_io_map')
-        text = replace(text, '    return ok ? kIOReturnSuccess : kIOReturnIOError;',
-            '    if (ok) nabu_dpu_power_changed(on);\n    return ok ? kIOReturnSuccess : kIOReturnIOError;')
+        power_anchor = (
+            '    IOLog("NABU BACKLIGHT: request=%s BL_EN=%#x->%#x result=%s bus-error=%u\\n",\n'
+            '        on ? "on" : "off", before, after, ok ? "verified" : "failed", unsigned(bus.error()));\n'
+            '    IOLockUnlock(control_lock);\n'
+            '    return ok ? kIOReturnSuccess : kIOReturnIOError;'
+        )
+        power_repl = (
+            '    IOLog("NABU BACKLIGHT: request=%s BL_EN=%#x->%#x result=%s bus-error=%u\\n",\n'
+            '        on ? "on" : "off", before, after, ok ? "verified" : "failed", unsigned(bus.error()));\n'
+            '    IOLockUnlock(control_lock);\n'
+            '    if (ok) nabu_dpu_power_changed(on);\n'
+            '    return ok ? kIOReturnSuccess : kIOReturnIOError;'
+        )
+        text = replace(text, power_anchor, power_repl)
         path.write_text(text)
     conf = tree / 'iokit/conf/files.arm64'
     text = conf.read_text()
