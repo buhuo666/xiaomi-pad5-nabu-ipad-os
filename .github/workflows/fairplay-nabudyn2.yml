@@ -1,0 +1,92 @@
+name: fairplay-nabudyn2
+
+on:
+  push:
+    branches: [fairplay-nabudyn2]
+    paths:
+      - 'patches/**'
+      - 'tools/**'
+      - 'userland/**'
+      - '.github/workflows/fairplay-nabudyn2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  kernel:
+    name: build xnu-8796 + FairPlay pager on NABUDYN2 base
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select Xcode
+        run: |
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            echo "DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer" >> "$GITHUB_ENV"
+          else
+            echo "DEVELOPER_DIR=$(xcode-select -p)" >> "$GITHUB_ENV"
+          fi
+          xcodebuild -version
+      - name: Apply patches and compile the kernel
+        run: |
+          set -o pipefail
+          bash tools/build_8796_reference.sh 2>&1 | tee build-full.log
+      - name: Verify FairPlay symbols in the kernel
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('artifacts/8796-reference/mach.development.bcm2837')
+          b = p.read_bytes()
+          for s in (b'/dev/hakios_fp', b'nabu_fp_stats', b'hakios_fairplay_init'):
+              print(s.decode(), b.count(s))
+          assert b.count(b'/dev/hakios_fp') > 0, 'FairPlay pager missing from kernel'
+          PY
+      - name: Show the FairPlay patch in the applied log
+        if: always()
+        run: |
+          grep -n 'nabu-fairplay-pager' log/ci/apply.log log/ci/project-patches.sha256 2>/dev/null || true
+          grep -n 'hakios_fairplay_init' build/xnu8796-reference/tree/bsd/kern/bsd_init.c 2>/dev/null || true
+      - name: Upload kernel artifacts and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nabu-fairplay-nabudyn2-kernel
+          path: |
+            artifacts/8796-reference/
+            log/ci/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Publish failure log tail
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import os, urllib.parse
+          parts = []
+          for p in ('build-full.log', 'log/ci/apply.log', 'log/ci/kernel-build.log'):
+              if os.path.exists(p):
+                  parts.append('===== ' + p + ' =====')
+                  with open(p, errors='replace') as f:
+                      parts.extend(f.read().splitlines()[-60:])
+          msg = '\n'.join(parts) or 'no logs'
+          print('::error title=build-log::' + urllib.parse.quote(msg))
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write('```\n' + msg + '\n```\n')
+          PY
+      - name: Publish failure log to ci-logs branch
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          mkdir -p ci-logs
+          cp build-full.log ci-logs/build-full.log 2>/dev/null
+          tail -400 build-full.log > ci-logs/tail.txt 2>/dev/null
+          git config user.email "ci@local"
+          git config user.name "ci"
+          git add -f ci-logs
+          git commit -m "ci failure log ${GITHUB_RUN_ID}"
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin HEAD:ci-logs-fairplay-nabudyn2

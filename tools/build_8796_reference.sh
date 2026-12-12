@@ -55,7 +55,7 @@ python3 tools/hakios-config.py defconfig defconfig
 bash xnu/apply.sh "$XNU_SRC" 2>&1 | tee "$PROJECT_ROOT/log/ci/apply.log"
 python3 "$PROJECT_ROOT/tools/prepare_wifi_base.py" "$XNU_SRC"
 : > "$PROJECT_ROOT/log/ci/project-patches.sha256"
-for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch; do
+for patch in pmap-nonmonitor-queries.patch bcm2837-apple-iommu-query-returns.patch bcm2837-bootstrap-capacity.patch generic-smp-diagnostics.patch loader-return-diagnostics.patch nabu-log-capture.patch nabu-panic-early-log.patch nabu-native-display.patch nabu-display-power.patch nabu-export-contract.patch miniamfi-csops-xml.patch nabu-wifi-control-state.patch nabu-wifi-station-lifecycle.patch nabu-fairplay-pager.patch; do
   git -C "$XNU_SRC" apply --check "$PROJECT_ROOT/patches/8796/$patch"
   git -C "$XNU_SRC" apply "$PROJECT_ROOT/patches/8796/$patch"
   shasum -a 256 "$PROJECT_ROOT/patches/8796/$patch" >> "$PROJECT_ROOT/log/ci/project-patches.sha256"
@@ -112,7 +112,7 @@ report={'purpose':'HakiOS 8796 host compilation reference; not a nabu device ima
           'sha256':hashlib.sha256((root/'patches/8796'/name).read_bytes()).hexdigest()}
           for name in ('pmap-nonmonitor-queries.patch','bcm2837-apple-iommu-query-returns.patch',
                        'bcm2837-bootstrap-capacity.patch','generic-smp-diagnostics.patch','loader-return-diagnostics.patch','nabu-log-capture.patch','nabu-panic-early-log.patch',
-                       'nabu-native-display.patch','nabu-display-power.patch','nabu-export-contract.patch','miniamfi-csops-xml.patch','nabu-wifi-control-state.patch','nabu-wifi-station-lifecycle.patch')],
+                       'nabu-native-display.patch','nabu-display-power.patch','nabu-export-contract.patch','miniamfi-csops-xml.patch','nabu-wifi-control-state.patch','nabu-wifi-station-lifecycle.patch','nabu-fairplay-pager.patch')],
         'export_contract':json.loads((root/'log/ci/nabu-export-contract.json').read_text())}
 generated=[]
 for p in sorted((tree/'BUILD').rglob('*.iig.cpp')):
