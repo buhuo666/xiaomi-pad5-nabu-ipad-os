@@ -205,7 +205,7 @@ def main():
     (output / 'irq.cpp').write_text('#include "NabuGpuTrace.h"\n' + source)
     binary = output / 'irq'
     command = ['clang++', '-std=c++17', '-O1', '-g', '-Wall', '-Wextra', '-Werror',
-               '-Wno-macro-redefined', '-fsanitize=address,undefined', '-fno-omit-frame-pointer', '-pthread',
+               '-Wno-macro-redefined', '-Wno-unused-function', '-fsanitize=address,undefined', '-fno-omit-frame-pointer', '-pthread',
                '-I' + host_path(include), '-I' + host_path(ROOT/'tools/fixtures/nabu_gpu_trace'), host_path(output / 'irq.cpp'),
                host_path(output / 'NativeAdrenoIrq.cpp'), '-o', host_path(binary)]
     for name, argv in [('compile', command), ('run', [host_path(binary)])]:
