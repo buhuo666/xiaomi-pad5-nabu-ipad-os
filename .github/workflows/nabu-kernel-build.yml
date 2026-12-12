@@ -1,0 +1,56 @@
+name: Build Nabu 8796 Kernel (NABUDYN2)
+on:
+  push:
+    branches: ['fix/nabudyn2-kernel']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-kernel:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Select Xcode and record host
+        run: |
+          if [ -d /Applications/Xcode_16.4.app/Contents/Developer ]; then
+            echo "DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer" >> "$GITHUB_ENV"
+            export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer
+          fi
+          mkdir -p log/ci
+          {
+            sw_vers
+            xcodebuild -version
+            xcrun clang --version
+            python3 --version
+          } > log/ci/host.txt
+          cat log/ci/host.txt
+      - name: Check Data lookup with installation-specific UUIDs
+        run: python3 tools/check_nabu_data_lookup.py --output log/ci/nabu-data-lookup
+      - name: Compile 8796 reference kernel
+        run: |
+          set -o pipefail
+          bash tools/build_8796_reference.sh 2>&1 | tee log/ci/build-8796-full.log
+      - name: Verify NABUDYN2 and APFS_UUID_ANY storage ABI markers
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          k = Path('artifacts/8796-reference/mach.development.bcm2837.unstripped')
+          assert k.exists(), f'Missing {k}'
+          b = k.read_bytes()
+          assert b'NABU STORAGE ABI: NABUDYN2' in b, 'Missing NABU STORAGE ABI: NABUDYN2'
+          assert b'NABU STORAGE ABI: APFS_UUID_ANY' in b, 'Missing NABU STORAGE ABI: APFS_UUID_ANY'
+          print(f'STORAGE_ABI_OK bytes={len(b)}')
+          PY
+      - name: Upload nabu-kernel artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nabu-kernel
+          path: |
+            artifacts/8796-reference/
+            log/ci/
+          retention-days: 14
+          if-no-files-found: warn
