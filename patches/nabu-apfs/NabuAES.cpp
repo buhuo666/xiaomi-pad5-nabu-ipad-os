@@ -7,6 +7,7 @@
 #include <libkern/OSDebug.h>
 #include <kern/clock.h>
 #include <kern/thread_call.h>
+#include <pexpert/pexpert.h>
 #include <sys/errno.h>
 
 extern "C" void nabu_log_finish(void);
@@ -107,6 +108,17 @@ IOReturn NabuAES::performAES(IOMemoryDescriptor *input,IOMemoryDescriptor *outpu
 
 static void nabu_publish_defaults(thread_call_param_t,thread_call_param_t)
 {
+    // AppleImage4::start() waits indefinitely for resourceMatching("IONVRAM")
+    // before committing nonce-seeds to IODTNVRAM. Without an IONVRAMController,
+    // "IONVRAM" is never published, leaving defaults/GenericARMPE/J207AP busy=1
+    // forever and stalling configd InterfaceNamer (240s) -> wifid -> SpringBoard.
+    // IODTNVRAM handles in-memory writes and syncs cleanly with null controller.
+    uint32_t publishNvram = 1;
+    PE_parse_boot_argn("nabu-ionvram", &publishNvram, sizeof(publishNvram));
+    if (publishNvram) {
+        IOService::publishResource("IONVRAM");
+        IOLog("NABU AES: published IONVRAM resource (nabu-ionvram=0 to disable)\n");
+    }
     // GenericARMPE excludes this boot-state node from ordinary nub creation.
     // AppleImage4's original personality attaches to the defaults platform nub.
     IORegistryEntry *entry=IORegistryEntry::fromPath("/defaults",gIODTPlane);
