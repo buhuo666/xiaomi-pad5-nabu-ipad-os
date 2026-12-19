@@ -17,6 +17,7 @@ extern "C" uint64_t gPhysBase,gPhysSize;
 extern "C" {
 extern uint64_t (*native_adreno_vm_now_us)(void);
 extern unsigned int memorystatus_available_pages;
+extern volatile uint32_t native_adreno_llcc_diag[8];
 void proc_selfname(char *,int);
 volatile uint64_t native_adreno_memory_stage_stats[10][4];
 /* hits, misses, insertions, evictions, rejected insertions, cached objects,
@@ -547,12 +548,14 @@ IOReturn NativeAdrenoMemory::allocate(size_t bytes,unsigned bits,bool contiguous
                 }
                 storage_.span_capacity=1;
                 storage_.span_count=1;
-                storage_.spans[0]={0,physical,bytes};
+                storage_.spans[0]={0,physical,bytes,1u};
+                storage_.write_combined=false;
                 storage_.mapping=pool.virt+offset;
                 storage_.bytes=bytes;
                 storage_.prepared=true;
                 pooled_=true;
                 pool_offset_=offset;
+                native_adreno_llcc_diag[6]=native_adreno_llcc_diag[6]+1;
                 {
                     MemoryStageTime elapsed(MemoryZero,bytes);
                     bzero(storage_.mapping,bytes);

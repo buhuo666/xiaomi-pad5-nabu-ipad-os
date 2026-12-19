@@ -28,6 +28,7 @@
 #include <pexpert/pexpert.h>
 #include "NativeAdrenoUserClient.h"
 #include "NativeAdrenoIntegration.h"
+extern "C" volatile uint32_t native_adreno_llcc_diag[8];
 #include "NativeAdrenoA6xxService.h"
 #include "NativeAdrenoDisplay.h"
 #include "NativeAdrenoScheduler.h"
@@ -2137,6 +2138,13 @@ extern "C" IOReturn native_adreno_publish(NativeAdrenoVm *vm,NativeAdrenoSubmit 
         uint32_t(producerStatus));
 #endif
     service->setName("NativeAdrenoGpu");
+    service->setProperty("LlccHwInfo", uint32_t(native_adreno_llcc_diag[0]), 32);
+    service->setProperty("LlccSlice11Active", uint32_t(native_adreno_llcc_diag[1]), 32);
+    service->setProperty("LlccSlice12Active", uint32_t(native_adreno_llcc_diag[2]), 32);
+    service->setProperty("LlccGbifCntl0", uint32_t(native_adreno_llcc_diag[3]), 32);
+    service->setProperty("LlccGbifCntl1Old", uint32_t(native_adreno_llcc_diag[4]), 32);
+    service->setProperty("LlccGbifCntl1New", uint32_t(native_adreno_llcc_diag[5]), 32);
+    service->setProperty("WbPoolSpanFix", uint32_t(1u), 32);
     service->registerService();
 
 #if (defined(NABU_GPU_SYSTEM_METAL) && NABU_GPU_SYSTEM_METAL) || \

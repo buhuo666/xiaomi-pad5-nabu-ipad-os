@@ -885,6 +885,8 @@ IOReturn A640State::contexts()
     return kIOReturnSuccess;
 }
 
+extern "C" { volatile uint32_t native_adreno_llcc_diag[8] = {}; }
+
 IOReturn A640State::startCp()
 {
     ringIo_={this,gpuWrite,gpuRead,barrier,writeWptr,readGpuBusy,readAlwaysOn};
@@ -976,6 +978,7 @@ IOReturn A640State::startCp()
                 };
                 const uint32_t hwInfo=llccRead(0x30000u);
                 const uint32_t commonStatus=llccRead(0x3000cu);
+                native_adreno_llcc_diag[0]=hwInfo;
                 IOLog("NativeAdrenoLlcc: hw_info=%08x common_status0=%08x\n",hwInfo,commonStatus);
 
                 struct LlccSliceCfg { uint32_t sid; uint32_t attr0; uint32_t attr1; };
@@ -1016,23 +1019,33 @@ IOReturn A640State::startCp()
                         s.sid,oldAttr0,llccRead(0x21000u+8u*s.sid),
                         oldAttr1,llccRead(0x21004u+8u*s.sid),
                         stBefore,stAfter,active?1u:0u);
-                    if(s.sid==12u && active) {
-                        gpuSliceOk=true;
+                    if(s.sid==11u) {
+                        native_adreno_llcc_diag[1]=active?1u:0u;
+                    }
+                    if(s.sid==12u) {
+                        native_adreno_llcc_diag[2]=active?1u:0u;
+                        if(active) {
+                            gpuSliceOk=true;
+                        }
                     }
                 }
 
                 uint32_t cntl0=0,cntl1Old=0,cntl1New=0;
                 gpuRead(this,0x3c01u,&cntl0);
                 gpuRead(this,0x3c02u,&cntl1Old);
+                native_adreno_llcc_diag[3]=cntl0;
+                native_adreno_llcc_diag[4]=cntl1Old;
                 if(gpuSliceOk) {
                     const uint32_t scid=12u;
                     const uint32_t scidPacked=(scid<<0)|(scid<<5)|(scid<<10)|(scid<<15)|(scid<<20);
                     const uint32_t target=(cntl1Old & ~0x01ffffffu) | scidPacked;
                     gpuWrite(this,0x3c02u,target);
                     gpuRead(this,0x3c02u,&cntl1New);
+                    native_adreno_llcc_diag[5]=cntl1New;
                     IOLog("NativeAdrenoLlcc: GBIF_SCACHE_CNTL0=%08x CNTL1=%08x->%08x (scid=%u)\n",
                         cntl0,cntl1Old,cntl1New,scid);
                 } else {
+                    native_adreno_llcc_diag[5]=cntl1Old;
                     IOLog("NativeAdrenoLlcc: GPU slice 12 not active; GBIF_SCACHE_CNTL0=%08x CNTL1=%08x unchanged\n",
                         cntl0,cntl1Old);
                 }
