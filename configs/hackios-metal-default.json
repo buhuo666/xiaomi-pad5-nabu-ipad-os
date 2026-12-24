@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "release": "hackios146",
+  "route": "hackios",
+  "library": "libhackios001-metal.dylib",
+  "runtime_path": "/redwood/sbin/libhackios001-metal.dylib",
+  "binary_sha256": "a3ced5fdc777ad2e05654cc08e44b8e51cd45c46d408a21c0009a03ced47ac65",
+  "bytes": 8698032,
+  "baseline_release": "hackios145",
+  "baseline_driver_sha256": "2c80531521620c6b97dc354636430e7b2de1605af19aace4e0f3f8aaa6e22f57",
+  "application_user_verified": true,
+  "acceptance_date": "2026-12-24",
+  "sources": {
+    "HakiosMetalCA.m": {
+      "before_sha256": "ebdd58a0a6de903e2f5c9788163c39a70fd2583ef6cb29a0847756d38996544c",
+      "after_sha256": "d6a1f35c003bfe7cc17da7f5d241e13705d5195584c2e7ceaf882212e4c672da",
+      "bridge": "experiments/hakios/accepted/146/gles_bridge.inc"
+    },
+    "command.cpp": {
+      "before_sha256": "7300c6f2d865f55a9e6b9fb32ff39fc689f1b0d9d94094bfdb184b1ad28c891f",
+      "after_sha256": "8a7ee5c8b0e50d846b88f5201f2fc0c1ba6a3a8e6d1d9d457fc7224bd7bd9f87"
+    }
+  },
+  "verification": "experiments/hakios/accepted/146/README.md",
+  "baseline_bootstrap_sha256": "f5a6283a4d0e46bbf40ba23d407cec6092a395dc46b6afc02a93e892324b7979",
+  "baseline_kernel_sha256": "d5e68eda1ad930558ed65f44255eb034d7e144ef6b7706291584c41d9357cf02"
+}

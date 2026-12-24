@@ -1,7 +1,7 @@
 {
   "branch": "gpu/hackios",
   "gpu_route": "HakiOS native Metal -> AIR/NIR/IR3 -> PM4 (Adreno 640)",
-  "baseline": "hackios084 (hackios055/081 80-90 FPS baseline + 256-entry in-process shader RAM cache)",
+  "baseline": "hackios146 (native Metal driver on the hackios145 camera and kernel baseline)",
   "based_on_common_mainline": "2026-12-10-auth-r10-icloud-apns-compat",
   "common_mainline_config": "configs/nabu-common-mainline.json",
   "shader_compiler_source": "experiments/hakios/src/compiler.cpp",
@@ -12,5 +12,7 @@
     "https://github.com/RigoLigoRLC/unixnu-adreno6xx",
     "https://gitlab.freedesktop.org/mesa/mesa"
   ],
-  "fairplay_drm_decryption_included": false
+  "fairplay_drm_decryption_included": false,
+  "metal_default_config": "configs/hackios-metal-default.json",
+  "based_on_common_mainline_commit": "027b0ab7e8a84c53e914229579c099f2a006bf79"
 }
