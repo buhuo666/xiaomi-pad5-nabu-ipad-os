@@ -68,3 +68,7 @@ Kernel/platform pins are in the source lock and component gitlink list. A pin re
 [LICENSES](LICENSES/)收录本次涉及的主要许可全文；最具体的文件声明与对应上游条款优先。没有明确授权的专有输入不在此次发布范围。
 
 [LICENSES](LICENSES/) contains the principal applicable texts. File-specific notices and relevant upstream terms take precedence. Proprietary inputs without redistribution permission are excluded.
+
+## Scion 锁屏密码研究工具
+
+`tools/nabu_passcode` 从 [Scion-Project/scion-kernel](https://github.com/Scion-Project/scion-kernel) 获取固定版本的 [MiniAppleKeyStore 基线](https://github.com/Scion-Project/scion-kernel/tree/45df619a62a3257ca4ca944565e5bda0cc5396fd)、[密码实现](https://github.com/Scion-Project/scion-kernel/commit/4403fa1eeb67b065ac232cf77dd3aac685e2713d) 和 [用户态服务](https://github.com/Scion-Project/scion-kernel/tree/3ac2eebe16cdcb8672a0f7002a3ad2eaaa9f46ab/userland)。下载的源码及生成物保存在本地，遵循对应上游许可。
